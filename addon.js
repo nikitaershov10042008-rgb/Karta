@@ -349,7 +349,6 @@
     }
   `;
   document.head.appendChild(fixUi);
-  const P = Array.of;
   const pipesLayer = L.layerGroup().addTo(map), regLayer = L.layerGroup().addTo(map);
 
   P(
