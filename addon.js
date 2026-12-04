@@ -387,7 +387,7 @@
       .bindTooltip(r.name, { sticky: true }).addTo(pipesLayer);
   });
 
-     const regKeys = ['Ямало-Ненецкий', 'Ханты-Мансийский', 'Тюменская', 'Томская', 'Омская', 'Новосибирская', 'Кемеровская', 'Алтайский', 'Yamal', 'Khanty', 'Tyumen', 'Tomsk', 'Omsk', 'Novosibirsk', 'Kemerovo', 'Altai'];
+    const regKeys = ['RU-YAN', 'RU-KHM', 'RU-TYU', 'RU-TOM', 'RU-OMS', 'RU-NVS', 'RU-KEM', 'RU-ALT', 'Ямало-Ненецкий', 'Ханты-Мансийский', 'Тюменская', 'Томская', 'Омская', 'Новосибирская', 'Кемеровская', 'Алтайский', 'Yamal', 'Khanty', 'Tyumen', 'Tomsk', 'Omsk', 'Novosibirsk', 'Kemerovo', 'Altai'];
   const ghUrl = ['https://jsdelivr.net', 'gh/isellsoap/russia-geojson@master', 'russia_subjects.geojson'].join('/');
   fetch(ghUrl)
     .then(res => res.json())
