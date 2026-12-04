@@ -248,16 +248,24 @@
     document.getElementById('kpiAct').textContent = act;
     document.getElementById('kpiRes').textContent = res;
 
-    if (window.Chart) {
-      const ctx = document.getElementById('resChart').getContext('2d');
-      if (myChart) myChart.destroy();
-      myChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: { labels: Object.keys(catCounts), datasets: [{ data: Object.values(catCounts), backgroundColor: Object.keys(catCounts).map(c => (categoryStyles[c] && categoryStyles[c].color) || '#38bdf8'), borderColor: '#090e1c', borderWidth: 2 }] },
-        options: { plugins: { legend: { display: false } }, cutout: '62%' }
+       const cv = document.getElementById('resChart');
+    if (cv) {
+      const ctx = cv.getContext('2d'), w = cv.width = 230, h = cv.height = 140;
+      ctx.clearRect(0, 0, w, h);
+      let start = -Math.PI / 2;
+      const sum = Object.values(catCounts).reduce((a, b) => a + b, 0) || 1;
+      Object.entries(catCounts).forEach(([cat, val]) => {
+        const slice = (val / sum) * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(w / 2, h / 2);
+        ctx.arc(w / 2, h / 2, 56, start, start + slice);
+        ctx.fillStyle = (categoryStyles[cat] && categoryStyles[cat].color) || '#38bdf8';
+        ctx.fill(); ctx.strokeStyle = '#090e1c'; ctx.lineWidth = 2; ctx.stroke();
+        start += slice;
       });
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 34, 0, Math.PI * 2);
+      ctx.fillStyle = '#090e1c'; ctx.fill();
     }
-  }
+
 
   window.updateMap = enhancedUpdate;
   searchInput.removeEventListener('input', updateMap);
@@ -388,33 +396,30 @@
   });
 
     const regKeys = ['RU-YAN', 'RU-KHM', 'RU-TYU', 'RU-TOM', 'RU-OMS', 'RU-NVS', 'RU-KEM', 'RU-ALT', 'Ямало-Ненецкий', 'Ханты-Мансийский', 'Тюменская', 'Томская', 'Омская', 'Новосибирская', 'Кемеровская', 'Алтайский', 'Yamal', 'Khanty', 'Tyumen', 'Tomsk', 'Omsk', 'Novosibirsk', 'Kemerovo', 'Altai'];
-  const ghUrl = ['https://jsdelivr.net', 'gh/isellsoap/russia-geojson@master', 'russia_subjects.geojson'].join('/');
-  fetch(ghUrl)
-    .then(res => res.json())
-    .then(geo => {
-      L.geoJSON(geo, {
-        filter: f => {
-          const nm = JSON.stringify(f.properties || {});
-          return regKeys.some(k => nm.includes(k));
-        },
-        style: {
-          color: '#38bdf8', weight: 1.8, opacity: 0.85,
-          fillColor: '#38bdf8', fillOpacity: 0.06
-        },
-        onEachFeature: (f, layer) => {
-          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.22, weight: 2.8, color: '#7dd3fc' }));
-          layer.on('mouseout', () => layer.setStyle({ fillOpacity: 0.06, weight: 1.8, color: '#38bdf8' }));
-          const raw = (f.properties && (f.properties.name || f.properties.NAME || f.properties.NL_NAME_1)) || '';
-          const shortName = raw.replace(' автономный округ', '').replace(' — Югра', '').replace(' - Югра', '').replace(' область', ' обл.');
-          if (shortName) {
-            L.marker(layer.getBounds().getCenter(), {
-              interactive: false,
-              icon: L.divIcon({ className: '', html: `<div class="reg-badge">${shortName.toUpperCase()}</div>` })
-            }).addTo(regLayer);
-          }
-        }
-      }).addTo(regLayer);
+  
     });
+  const P2 = Array.of;
+  const regPolys = P2(
+    { name: 'ЯНАО', center: P2(67.2, 75.5), pts: P2(P2(72.8,67.5),P2(72.5,73.5),P2(71.8,79.5),P2(69.2,83.5),P2(66.5,84.5),P2(64.2,82.5),P2(64.2,76.0),P2(64.8,71.0),P2(64.5,64.5),P2(66.8,64.0),P2(69.5,65.5)) },
+    { name: 'ХМАО — ЮГРА', center: P2(61.6, 72.5), pts: P2(P2(64.5,61.0),P2(64.8,71.0),P2(64.2,76.0),P2(64.2,82.5),P2(62.2,84.8),P2(59.8,84.0),P2(59.0,78.5),P2(59.2,72.0),P2(59.8,65.5),P2(61.5,60.5)) },
+    { name: 'ТЮМЕНСКАЯ ОБЛ.', center: P2(57.4, 68.5), pts: P2(P2(59.8,64.5),P2(59.2,72.0),P2(58.5,74.8),P2(56.2,71.5),P2(55.4,69.0),P2(55.8,64.8),P2(57.8,63.2)) },
+    { name: 'ТОМСКАЯ ОБЛ.', center: P2(58.6, 82.5), pts: P2(P2(60.6,76.5),P2(60.8,84.5),P2(59.5,88.8),P2(57.2,88.5),P2(56.0,85.2),P2(56.4,81.0),P2(57.8,76.5)) },
+    { name: 'ОМСКАЯ ОБЛ.', center: P2(56.1, 73.4), pts: P2(P2(58.4,71.0),P2(58.2,76.2),P2(56.2,76.5),P2(54.0,75.5),P2(53.8,71.2),P2(55.8,70.5)) },
+    { name: 'НОВОСИБИРСКАЯ ОБЛ.', center: P2(55.3, 79.6), pts: P2(P2(57.0,75.8),P2(56.8,84.2),P2(55.0,84.8),P2(53.6,82.5),P2(53.8,77.2),P2(55.2,75.5)) },
+    { name: 'КУЗБАСС', center: P2(54.6, 87.2), pts: P2(P2(56.6,85.0),P2(56.5,89.2),P2(54.2,89.5),P2(52.4,88.8),P2(52.8,85.5),P2(54.8,84.8)) },
+    { name: 'АЛТАЙСКИЙ КРАЙ', center: P2(52.2, 82.5), pts: P2(P2(54.2,78.5),P2(54.0,85.2),P2(51.8,86.2),P2(50.6,82.0),P2(51.5,78.2)) }
+  );
+
+  regPolys.forEach(r => {
+    const poly = L.polygon(r.pts, { color: '#38bdf8', weight: 1.6, opacity: 0.75, fillColor: '#38bdf8', fillOpacity: 0.05 });
+    poly.on('mouseover', () => poly.setStyle({ fillOpacity: 0.2, weight: 2.6, color: '#7dd3fc' }));
+    poly.on('mouseout', () => poly.setStyle({ fillOpacity: 0.05, weight: 1.6, color: '#38bdf8' }));
+    poly.addTo(regLayer);
+    L.marker(r.center, {
+      interactive: false,
+      icon: L.divIcon({ className: '', html: `<div class="reg-badge">${r.name}</div>` })
+    }).addTo(regLayer);
+  });
 
 
 })();
