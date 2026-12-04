@@ -85,7 +85,17 @@
   };
 
   const P = Array.of;
-  L.polygon(P(P(P(90,-180),P(90,180),P(-90,180),P(-90,-180)),P(P(74.5,60),P(74.5,96),P(49,96),P(49,60))), { color: '#38bdf8', weight: 2, fillColor: '#090e1c', fillOpacity: 0.72, interactive: false }).addTo(map);
+   const M = Array.of;
+  const siberiaContour = M(
+    M(73.8, 65.5), M(74.2, 74.0), M(72.8, 83.5), M(69.5, 87.5),
+    M(64.5, 90.0), M(58.5, 91.5), M(53.5, 90.5), M(50.2, 87.5),
+    M(50.6, 80.5), M(53.5, 76.0), M(54.5, 70.0), M(54.8, 62.5),
+    M(58.5, 59.5), M(63.5, 60.5), M(68.5, 62.5), M(71.5, 64.5)
+  );
+  L.polygon(M(M(M(90,-180),M(90,180),M(-90,180),M(-90,-180)), siberiaContour), {
+    color: '#38bdf8', weight: 2, fillColor: '#090e1c', fillOpacity: 0.72, interactive: false
+  }).addTo(map);
+
 
   const m = document.createElement('div'); m.id = 'm3d';
   m.innerHTML = `<div id="m3d-box"><div id="t3d"></div><button id="c3d">✕ Закрыть 3D</button><div id="map3d"></div></div>`;
@@ -168,6 +178,36 @@
       btn.onclick = () => { curName = name; curType = d ? d.c : 'порода'; curCol = (d && categoryStyles[d.c] && categoryStyles[d.c].color) || '#38bdf8'; document.getElementById('t3d').textContent = `Гео-разрез 3D: ${curName}`; m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock(); };
       body.appendChild(btn);
     }
+  });
+  if (!categoryStyles['нерудные']) {
+    categoryStyles['нерудные'] = { color: '#94a3b8', icon: '💎' };
+    activeCategories.add('нерудные');
+    const fl = document.getElementById('filtersList');
+    if (fl) {
+      const lbl = document.createElement('label');
+      lbl.className = 'filter-item';
+      lbl.innerHTML = `<input type="checkbox" value="нерудные" checked><span class="filter-icon">💎</span><span class="filter-label">нерудные</span><span class="filter-count">2</span>`;
+      fl.appendChild(lbl);
+    }
+  }
+
+  const extraDeposits = [
+    {"n":"Туганское","lat":56.6333,"lng":85.5167,"c":"нерудные","l":"Томская область, Томский район","r":"нерудные (известняк, доломит, пески)","d":"1956","s":"2022","a":"Да, разрабатывается","v":"Крупное (запасы кварц-каолиновых песков, известняка и доломита)","t":"Крупное комплексное месторождение нерудного сырья в 40 км от Томска; используется в стекольной и строительной промышленности.","u":"https://tugan.ru"},
+    {"n":"Яшкинское","lat":55.8667,"lng":85.4333,"c":"нерудные","l":"Кемеровская область — Кузбасс, Яшкинский район","r":"известняк, мрамор, доломит","d":"1948","s":"1954","a":"Да, разрабатывается","v":"Крупное (промышленные запасы карбонатных пород)","t":"Одно из главных месторождений известняка и цементного сырья в северо-западном Кузбассе (Яшкинский цементный завод).","u":"https://energybase.ru"}
+  ];
+
+  extraDeposits.forEach(d => {
+    if (depositsData.some(x => x.n === d.n)) return;
+    depositsData.push(d);
+    const col = '#94a3b8';
+    const icon = L.divIcon({
+      className: 'custom-marker',
+      html: `<div style="width:15px;height:15px;border-radius:4px;transform:rotate(45deg);background:${col};border:2px solid #fff;box-shadow:0 0 8px #38bdf8;"></div>`,
+      iconSize: [15, 15], iconAnchor: [7, 7]
+    });
+    const marker = L.marker([d.lat, d.lng], { icon });
+    marker.bindPopup(`<div class="popup-card"><div class="popup-header" style="background:#475569">${d.n}</div><div class="popup-body"><div class="popup-row"><strong>Ресурс:</strong> ${d.r}</div><div class="popup-row"><strong>Расположение:</strong> ${d.l}</div><div class="popup-row"><strong>Открыто:</strong> ${d.d} | <strong>Разработка:</strong> ${d.s}</div><div class="popup-row"><strong>Статус:</strong> ${d.a}</div><div class="popup-row"><strong>Запасы:</strong> ${d.v}</div><div class="popup-desc">${d.t}</div></div></div>`);
+    allMarkers.push({ data: d, marker });
   });
 
   let myChart = null;
