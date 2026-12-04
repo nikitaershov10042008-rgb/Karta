@@ -391,23 +391,24 @@
     'Новосибирская область', 'Кемеровская область', 'Алтайский край'
   ]);
 
-  fetch('https://raw.' + 'https://githubusercontent.com')
+    const ghUrl = ['https://jsdelivr.net', 'gh/isellsoap/russia-geojson@master', 'russia_subjects.geojson'].join('/');
+
+  fetch(ghUrl)
     .then(res => res.json())
     .then(geo => {
       L.geoJSON(geo, {
         filter: f => targetRegions.has(f.properties.name),
         style: {
-          color: '#38bdf8', weight: 1.8, opacity: 0.75,
-          fillColor: '#38bdf8', fillOpacity: 0.05
+          color: '#38bdf8', weight: 1.8, opacity: 0.85,
+          fillColor: '#38bdf8', fillOpacity: 0.06
         },
         onEachFeature: (f, layer) => {
-          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.18, weight: 2.8, color: '#7dd3fc' }));
-          layer.on('mouseout', () => layer.setStyle({ fillOpacity: 0.05, weight: 1.8, color: '#38bdf8' }));
+          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.22, weight: 2.8, color: '#7dd3fc' }));
+          layer.on('mouseout', () => layer.setStyle({ fillOpacity: 0.06, weight: 1.8, color: '#38bdf8' }));
           const shortName = f.properties.name
             .replace(' автономный округ', '').replace(' — Югра', '')
             .replace(' область', ' обл.');
-          const center = layer.getBounds().getCenter();
-          L.marker(center, {
+          L.marker(layer.getBounds().getCenter(), {
             interactive: false,
             icon: L.divIcon({ className: '', html: `<div class="reg-badge">${shortName.toUpperCase()}</div>` })
           }).addTo(regLayer);
@@ -415,11 +416,5 @@
       }).addTo(regLayer);
     });
 
-  let pipesOn = true, regOn = true;
-  const btnPipes = document.createElement('button'); btnPipes.className = 'pro-btn'; btnPipes.textContent = '🛢️ Магистрали';
-  btnPipes.onclick = () => { pipesOn = !pipesOn; pipesOn ? map.addLayer(pipesLayer) : map.removeLayer(pipesLayer); btnPipes.style.opacity = pipesOn ? '1' : '0.45'; };
-  const btnReg = document.createElement('button'); btnReg.className = 'pro-btn'; btnReg.textContent = '🗺️ Регионы';
-  btnReg.onclick = () => { regOn = !regOn; regOn ? map.addLayer(regLayer) : map.removeLayer(regLayer); btnReg.style.opacity = regOn ? '1' : '0.45'; };
-  bar.appendChild(btnPipes); bar.appendChild(btnReg);
 
 })();
