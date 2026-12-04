@@ -395,9 +395,7 @@
       .bindTooltip(r.name, { sticky: true }).addTo(pipesLayer);
   });
 
-    const regKeys = ['RU-YAN', 'RU-KHM', 'RU-TYU', 'RU-TOM', 'RU-OMS', 'RU-NVS', 'RU-KEM', 'RU-ALT', 'Ямало-Ненецкий', 'Ханты-Мансийский', 'Тюменская', 'Томская', 'Омская', 'Новосибирская', 'Кемеровская', 'Алтайский', 'Yamal', 'Khanty', 'Tyumen', 'Tomsk', 'Omsk', 'Novosibirsk', 'Kemerovo', 'Altai'];
-  
-    });
+   
   const P2 = Array.of;
   const regPolys = P2(
     { name: 'ЯНАО', center: P2(67.2, 75.5), pts: P2(P2(72.8,67.5),P2(72.5,73.5),P2(71.8,79.5),P2(69.2,83.5),P2(66.5,84.5),P2(64.2,82.5),P2(64.2,76.0),P2(64.8,71.0),P2(64.5,64.5),P2(66.8,64.0),P2(69.5,65.5)) },
