@@ -349,26 +349,71 @@
     }
   `;
   document.head.appendChild(fixUi);
-  const pipesLayer = L.layerGroup().addTo(map), regLayer = L.layerGroup().addTo(map);
+    const pipesLayer = L.layerGroup().addTo(map), regLayer = L.layerGroup().addTo(map);
+
+  const pipeStyle = document.createElement('style');
+  pipeStyle.textContent = `
+    @keyframes flowDash { to { stroke-dashoffset: -28; } }
+    .neon-pipe { animation: flowDash 1.4s linear infinite; filter: drop-shadow(0 0 4px currentColor); }
+    .reg-badge {
+      background: rgba(9, 14, 28, 0.82); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e2e8f0; padding: 3px 7px; border-radius: 4px; font: bold 10px monospace;
+      white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    }
+  `;
+  document.head.appendChild(pipeStyle);
 
   P(
-    { name: 'Газопровод Уренгой — Помары — Ужгород', col: '#38bdf8', dash: '8, 6', pts: P(P(66.25,76.75),P(65.5,72.5),P(64.0,66.0),P(62.5,60.0)) },
-    { name: 'Нефтепровод Самотлор — Омск — Анжеро-Судженск', col: '#f59e0b', dash: null, pts: P(P(61.13,76.75),P(59.5,75.0),P(55.0,73.4),P(55.0,82.9),P(56.08,86.03)) },
-    { name: 'Транссибирская ж/д магистраль', col: '#e2e8f0', dash: '4, 6', pts: P(P(57.15,65.53),P(55.0,73.4),P(55.0,82.9),P(56.0,86.0),P(56.2,90.5)) }
-  ).forEach(r => L.polyline(r.pts, { color: r.col, weight: 2.5, opacity: 0.85, dashArray: r.dash }).bindTooltip(r.name, { sticky: true }).addTo(pipesLayer));
-
-  P(
-    { name: 'ЯНАО', center: P(67.0,75.0), pts: P(P(72.5,67.0),P(72.5,82.0),P(64.5,84.0),P(64.5,64.0)) },
-    { name: 'ХМАО — ЮГРА', center: P(61.5,72.0), pts: P(P(64.5,60.5),P(64.5,84.0),P(59.0,85.0),P(59.0,61.5)) },
-    { name: 'ТЮМЕНСКАЯ ОБЛ.', center: P(57.2,68.5), pts: P(P(59.0,63.0),P(59.0,74.0),P(55.5,71.0),P(55.5,64.0)) },
-    { name: 'ТОМСКАЯ ОБЛ.', center: P(58.5,82.5), pts: P(P(60.8,76.0),P(60.8,89.0),P(56.0,88.5),P(56.2,76.5)) },
-    { name: 'ОМСКАЯ ОБЛ.', center: P(56.0,73.5), pts: P(P(58.0,70.5),P(58.0,76.5),P(53.8,76.0),P(53.8,70.5)) },
-    { name: 'НОВОСИБИРСКАЯ ОБЛ.', center: P(55.2,79.5), pts: P(P(56.8,75.5),P(56.8,84.5),P(53.5,84.0),P(53.5,75.5)) },
-    { name: 'КУЗБАСС', center: P(54.5,87.2), pts: P(P(56.5,84.8),P(56.5,89.5),P(52.5,89.2),P(52.5,85.0)) }
-  ).forEach(sr => {
-    L.polygon(sr.pts, { color: 'rgba(56,189,248,0.45)', weight: 1, dashArray: '3, 5', fillOpacity: 0.04, interactive: false }).addTo(regLayer);
-    L.marker(sr.center, { interactive: false, icon: L.divIcon({ className: '', html: `<div style="color:rgba(148,163,184,0.75);font:bold 10px monospace;white-space:nowrap;text-shadow:0 1px 3px #000;">${sr.name}</div>` }) }).addTo(regLayer);
+    {
+      name: 'Газопровод «Уренгой — Помары — Ужгород»',
+      col: '#38bdf8',
+      pts: P(P(66.25,76.75),P(65.9,74.2),P(65.53,72.51),P(65.1,69.0),P(64.4,66.2),P(63.8,63.5),P(63.3,60.2))
+    },
+    {
+      name: 'Нефтепровод «Самотлор — Нижневартовск — Сургут — Тюмень — Омск»',
+      col: '#f59e0b',
+      pts: P(P(61.13,76.75),P(60.95,76.55),P(61.25,73.4),P(60.5,71.2),P(58.2,68.26),P(57.15,65.53),P(56.1,69.5),P(55.0,73.37))
+    },
+    {
+      name: 'Транссибирская ж/д магистраль',
+      col: '#a855f7',
+      pts: P(P(56.84,60.6),P(57.15,65.53),P(56.12,69.48),P(55.0,73.37),P(55.35,78.36),P(55.03,82.92),P(56.08,86.03),P(56.2,90.5))
+    }
+  ).forEach(r => {
+    L.polyline(r.pts, { color: r.col, weight: 6, opacity: 0.18, lineJoin: 'round' }).addTo(pipesLayer);
+    L.polyline(r.pts, { color: r.col, weight: 2.4, opacity: 0.95, dashArray: '8, 6', lineJoin: 'round', className: 'neon-pipe' })
+      .bindTooltip(r.name, { sticky: true }).addTo(pipesLayer);
   });
+
+  const targetRegions = new Set([
+    'Ямало-Ненецкий автономный округ', 'Ханты-Мансийский автономный округ — Югра',
+    'Тюменская область', 'Томская область', 'Омская область',
+    'Новосибирская область', 'Кемеровская область', 'Алтайский край'
+  ]);
+
+  fetch('https://raw.' + 'https://githubusercontent.com')
+    .then(res => res.json())
+    .then(geo => {
+      L.geoJSON(geo, {
+        filter: f => targetRegions.has(f.properties.name),
+        style: {
+          color: '#38bdf8', weight: 1.8, opacity: 0.75,
+          fillColor: '#38bdf8', fillOpacity: 0.05
+        },
+        onEachFeature: (f, layer) => {
+          layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.18, weight: 2.8, color: '#7dd3fc' }));
+          layer.on('mouseout', () => layer.setStyle({ fillOpacity: 0.05, weight: 1.8, color: '#38bdf8' }));
+          const shortName = f.properties.name
+            .replace(' автономный округ', '').replace(' — Югра', '')
+            .replace(' область', ' обл.');
+          const center = layer.getBounds().getCenter();
+          L.marker(center, {
+            interactive: false,
+            icon: L.divIcon({ className: '', html: `<div class="reg-badge">${shortName.toUpperCase()}</div>` })
+          }).addTo(regLayer);
+        }
+      }).addTo(regLayer);
+    });
 
   let pipesOn = true, regOn = true;
   const btnPipes = document.createElement('button'); btnPipes.className = 'pro-btn'; btnPipes.textContent = '🛢️ Магистрали';
