@@ -388,7 +388,7 @@
   });
 
     const regKeys = ['Ямало-Ненецкий', 'Ханты-Мансийский', 'Тюменская', 'Томская', 'Омская', 'Новосибирская', 'Кемеровская', 'Алтайский'];
-
+  const ghUrl = ['https://jsdelivr.net', 'gh/isellsoap/russia-geojson@master', 'russia_subjects.geojson'].join('/');
   fetch(ghUrl)
     .then(res => res.json())
     .then(geo => {
