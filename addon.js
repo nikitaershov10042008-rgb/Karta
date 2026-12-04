@@ -210,7 +210,7 @@
     const html = isNonMetal
       ? `<div style="width:15px;height:15px;border-radius:4px;transform:rotate(45deg);background:${col};border:2px solid #fff;box-shadow:0 0 8px #38bdf8;"></div>`
       : `<div style="width:15px;height:15px;border-radius:50%;background:${col};border:2px solid #fff;box-shadow:0 0 8px ${col};"></div>`;
-    const icon = L.divIcon({ className: 'custom-marker', html, iconSize:, iconAnchor: [7, 7] });
+    const icon = L.divIcon({ className: 'custom-marker', html, iconSize: [15, 15] , iconAnchor: [7, 7] });
     const marker = L.marker([d.lat, d.lng], { icon });
     marker.bindPopup(`<div class="popup-card"><div class="popup-header" style="background:${col}">${d.n}</div><div class="popup-body"><div class="popup-row"><strong>Ресурс:</strong> ${d.r}</div><div class="popup-row"><strong>Расположение:</strong> ${d.l}</div><div class="popup-row"><strong>Открыто:</strong> ${d.d} | <strong>Разработка:</strong> ${d.s}</div><div class="popup-row"><strong>Статус:</strong> ${d.a}</div><div class="popup-row"><strong>Запасы:</strong> ${d.v}</div><div class="popup-desc">${d.t}</div></div></div>`);
     allMarkers.push({ data: d, marker });
