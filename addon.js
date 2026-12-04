@@ -419,6 +419,7 @@
     }).addTo(regLayer);
   });
 
+}
 
 
 
