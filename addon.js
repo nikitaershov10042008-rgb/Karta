@@ -87,11 +87,12 @@
   const P = Array.of;
    const M = Array.of;
     const siberiaContour = P(
-    P(73.8,65.5), P(74.2,74.0), P(72.8,84.5), P(69.5,89.0),
-    P(64.5,92.5), P(58.5,95.5), P(52.5,94.5), P(49.8,82.0),
+    P(73.8,65.5), P(74.2,74.0), P(72.8,84.5), P(69.5,89.5),
+    P(64.5,93.5), P(58.5,97.5), P(52.5,96.0), P(49.8,82.0),
     P(53.5,76.0), P(54.5,70.0), P(54.8,62.5), P(58.5,59.5),
     P(63.5,60.5), P(68.5,62.5), P(71.5,64.5)
   );
+
 
   L.polygon(M(M(M(90,-180),M(90,180),M(-90,180),M(-90,-180)), siberiaContour), {
     color: '#38bdf8', weight: 2, fillColor: '#090e1c', fillOpacity: 0.72, interactive: false
@@ -386,19 +387,16 @@
       .bindTooltip(r.name, { sticky: true }).addTo(pipesLayer);
   });
 
-  const targetRegions = new Set([
-    'Ямало-Ненецкий автономный округ', 'Ханты-Мансийский автономный округ — Югра',
-    'Тюменская область', 'Томская область', 'Омская область',
-    'Новосибирская область', 'Кемеровская область', 'Алтайский край'
-  ]);
-
-    const ghUrl = ['https://jsdelivr.net', 'gh/isellsoap/russia-geojson@master', 'russia_subjects.geojson'].join('/');
+    const regKeys = ['Ямало-Ненецкий', 'Ханты-Мансийский', 'Тюменская', 'Томская', 'Омская', 'Новосибирская', 'Кемеровская', 'Алтайский'];
 
   fetch(ghUrl)
     .then(res => res.json())
     .then(geo => {
       L.geoJSON(geo, {
-        filter: f => targetRegions.has(f.properties.name),
+        filter: f => {
+          const nm = JSON.stringify(f.properties || {});
+          return regKeys.some(k => nm.includes(k));
+        },
         style: {
           color: '#38bdf8', weight: 1.8, opacity: 0.85,
           fillColor: '#38bdf8', fillOpacity: 0.06
@@ -406,13 +404,14 @@
         onEachFeature: (f, layer) => {
           layer.on('mouseover', () => layer.setStyle({ fillOpacity: 0.22, weight: 2.8, color: '#7dd3fc' }));
           layer.on('mouseout', () => layer.setStyle({ fillOpacity: 0.06, weight: 1.8, color: '#38bdf8' }));
-          const shortName = f.properties.name
-            .replace(' автономный округ', '').replace(' — Югра', '')
-            .replace(' область', ' обл.');
-          L.marker(layer.getBounds().getCenter(), {
-            interactive: false,
-            icon: L.divIcon({ className: '', html: `<div class="reg-badge">${shortName.toUpperCase()}</div>` })
-          }).addTo(regLayer);
+          const raw = (f.properties && (f.properties.name || f.properties.NAME || f.properties.NL_NAME_1)) || '';
+          const shortName = raw.replace(' автономный округ', '').replace(' — Югра', '').replace(' - Югра', '').replace(' область', ' обл.');
+          if (shortName) {
+            L.marker(layer.getBounds().getCenter(), {
+              interactive: false,
+              icon: L.divIcon({ className: '', html: `<div class="reg-badge">${shortName.toUpperCase()}</div>` })
+            }).addTo(regLayer);
+          }
         }
       }).addTo(regLayer);
     });
