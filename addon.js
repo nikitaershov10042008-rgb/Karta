@@ -269,7 +269,7 @@
     const km = big ? 14 : 7, pts = [];
     for (let k = 0; k < 7; k++) {
       const a = (k / 7) * Math.PI * 2;
-      const h = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453;
+      const h = Math.sin(i * 13 + k * 78) * 43758.5;
       const j = 0.65 + (h - Math.floor(h)) * 0.65;
       pts.push([d.lat + Math.sin(a) * (km * j) / 111, d.lng + Math.cos(a) * (km * j) / (111 * Math.cos(d.lat * Math.PI / 180))]);
     }
