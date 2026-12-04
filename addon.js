@@ -351,5 +351,33 @@
     }
   `;
   document.head.appendChild(fixUi);
+  const P = Array.of;
+  const pipesLayer = L.layerGroup().addTo(map), regLayer = L.layerGroup().addTo(map);
+
+  P(
+    { name: 'Газопровод Уренгой — Помары — Ужгород', col: '#38bdf8', dash: '8, 6', pts: P(P(66.25,76.75),P(65.5,72.5),P(64.0,66.0),P(62.5,60.0)) },
+    { name: 'Нефтепровод Самотлор — Омск — Анжеро-Судженск', col: '#f59e0b', dash: null, pts: P(P(61.13,76.75),P(59.5,75.0),P(55.0,73.4),P(55.0,82.9),P(56.08,86.03)) },
+    { name: 'Транссибирская ж/д магистраль', col: '#e2e8f0', dash: '4, 6', pts: P(P(57.15,65.53),P(55.0,73.4),P(55.0,82.9),P(56.0,86.0),P(56.2,90.5)) }
+  ).forEach(r => L.polyline(r.pts, { color: r.col, weight: 2.5, opacity: 0.85, dashArray: r.dash }).bindTooltip(r.name, { sticky: true }).addTo(pipesLayer));
+
+  P(
+    { name: 'ЯНАО', center: P(67.0,75.0), pts: P(P(72.5,67.0),P(72.5,82.0),P(64.5,84.0),P(64.5,64.0)) },
+    { name: 'ХМАО — ЮГРА', center: P(61.5,72.0), pts: P(P(64.5,60.5),P(64.5,84.0),P(59.0,85.0),P(59.0,61.5)) },
+    { name: 'ТЮМЕНСКАЯ ОБЛ.', center: P(57.2,68.5), pts: P(P(59.0,63.0),P(59.0,74.0),P(55.5,71.0),P(55.5,64.0)) },
+    { name: 'ТОМСКАЯ ОБЛ.', center: P(58.5,82.5), pts: P(P(60.8,76.0),P(60.8,89.0),P(56.0,88.5),P(56.2,76.5)) },
+    { name: 'ОМСКАЯ ОБЛ.', center: P(56.0,73.5), pts: P(P(58.0,70.5),P(58.0,76.5),P(53.8,76.0),P(53.8,70.5)) },
+    { name: 'НОВОСИБИРСКАЯ ОБЛ.', center: P(55.2,79.5), pts: P(P(56.8,75.5),P(56.8,84.5),P(53.5,84.0),P(53.5,75.5)) },
+    { name: 'КУЗБАСС', center: P(54.5,87.2), pts: P(P(56.5,84.8),P(56.5,89.5),P(52.5,89.2),P(52.5,85.0)) }
+  ).forEach(sr => {
+    L.polygon(sr.pts, { color: 'rgba(56,189,248,0.45)', weight: 1, dashArray: '3, 5', fillOpacity: 0.04, interactive: false }).addTo(regLayer);
+    L.marker(sr.center, { interactive: false, icon: L.divIcon({ className: '', html: `<div style="color:rgba(148,163,184,0.75);font:bold 10px monospace;white-space:nowrap;text-shadow:0 1px 3px #000;">${sr.name}</div>` }) }).addTo(regLayer);
+  });
+
+  let pipesOn = true, regOn = true;
+  const btnPipes = document.createElement('button'); btnPipes.className = 'pro-btn'; btnPipes.textContent = '🛢️ Магистрали';
+  btnPipes.onclick = () => { pipesOn = !pipesOn; pipesOn ? map.addLayer(pipesLayer) : map.removeLayer(pipesLayer); btnPipes.style.opacity = pipesOn ? '1' : '0.45'; };
+  const btnReg = document.createElement('button'); btnReg.className = 'pro-btn'; btnReg.textContent = '🗺️ Регионы';
+  btnReg.onclick = () => { regOn = !regOn; regOn ? map.addLayer(regLayer) : map.removeLayer(regLayer); btnReg.style.opacity = regOn ? '1' : '0.45'; };
+  bar.appendChild(btnPipes); bar.appendChild(btnReg);
 
 })();
