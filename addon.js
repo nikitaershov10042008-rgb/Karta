@@ -387,9 +387,14 @@
     const wrap = document.createElement('div');
 wrap.className = 'popup-img';
 wrap.style.cssText = 'position:relative;width:100%;height:115px;border-radius:6px;margin-bottom:8px;border:1px solid rgba(217,119,6,0.45);overflow:hidden;background:#1c1917;';
-        if (d && d.img) {
+           if (d) {
+      const ids = P(10,11,12,13,14,15,16,17,18,19,25,28,29,37,43,48,54,57,62,65,70,71,74,76,82,84,88,90,96,101,103,104,110,112,116,119,120,124,128,130,134,136,140,142,145,149,152,155,160,164,167,171,175,179,180,184,188,190,193,197,200,203,206,210,214,218,222,227,230,234,238,242);
+      const idx = Math.max(0, depositsData.indexOf(d));
+      const id = ids.at(idx % ids.length);
+      const url = Array.of('https://picsum.photos', 'id', id, '480', '220').join('/');
+
       const img = document.createElement('img');
-      img.src = d.img;
+      img.src = url;
       img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(25%) contrast(108%) brightness(92%);z-index:1;';
       img.onerror = () => img.remove();
       wrap.appendChild(img);
@@ -399,6 +404,7 @@ wrap.style.cssText = 'position:relative;width:100%;height:115px;border-radius:6p
       stamp.style.cssText = 'position:absolute;bottom:6px;left:8px;background:rgba(12,10,9,0.82);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);padding:2px 6px;border-radius:4px;font:bold 9px monospace;z-index:2;';
       wrap.appendChild(stamp);
     }
+
 
   });
 
