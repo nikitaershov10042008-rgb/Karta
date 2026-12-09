@@ -194,41 +194,99 @@
   window.onpointerup = () => drag = false;
   cnv.onpointermove = e => { if (!drag) return; rotY += (e.clientX - lx) * 0.01; rotX = Math.max(0.15, Math.min(1.1, rotX + (e.clientY - ly) * 0.01)); lx = e.clientX; ly = e.clientY; };
 
-  function draw3DBlock() {
+   function draw3DBlock() {
     if (m.style.display !== 'flex') return;
     const w = cnv.width = cnv.offsetWidth, h = cnv.height = cnv.offsetHeight, ctx = cnv.getContext('2d');
     ctx.clearRect(0, 0, w, h);
-    if (!drag) rotY += 0.004;
-    const proj = (x, y, z) => { const x1 = x * Math.cos(rotY) - z * Math.sin(rotY), z1 = x * Math.sin(rotY) + z * Math.cos(rotY), y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX), z2 = y * Math.sin(rotX) + z1 * Math.cos(rotX), s = 440 / (440 + z2); return P(w * 0.38 + x1 * s, h * 0.54 + y2 * s); };
-    const faces = P(P(0,1,2,3), P(4,5,6,7), P(0,1,5,4), P(1,2,6,5), P(2,3,7,6), P(3,0,4,7));
-    const drawBox = (x1, x2, y1, y2, z1, z2, fill, stroke, lw = 1.1) => {
-      const pts = P(P(x1,y1,z1),P(x2,y1,z1),P(x2,y1,z2),P(x1,y1,z2),P(x1,y2,z1),P(x2,y2,z1),P(x2,y2,z2),P(x1,y2,z2)).map(p => proj(...p));
-      ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = lw;
-      faces.forEach(f => { ctx.beginPath(); f.forEach((idx, i) => i ? ctx.lineTo(...pts.at(idx)) : ctx.moveTo(...pts.at(idx))); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+    if (!drag) rotY += 0.0035;
+
+    const isDeep = /нефть|газ/i.test(curType);
+    const layers = isDeep ? P(
+      P(-72, -58, 'rgba(34,197,94,0.32)', '#22c55e', 'Почва и торфяники', '0 – 45 м', 'dots'),
+      P(-58, -28, 'rgba(217,119,6,0.24)', '#d97706', 'Четвертичные пески', '45 – 650 м', 'sand'),
+      P(-28, 12, 'rgba(100,116,139,0.34)', '#94a3b8', 'Глины и аргиллиты', '650 – 2150 м', 'lines'),
+      P(12, 42, curCol + '66', curCol, 'Пласт: ' + curType, '2150 – 2680 м', 'ore'),
+      P(42, 74, 'rgba(30,41,59,0.72)', '#475569', 'Палеозойский фундамент', 'глубже 2680 м', 'crack')
+    ) : P(
+      P(-72, -56, 'rgba(34,197,94,0.32)', '#22c55e', 'Почвенный покров', '0 – 25 м', 'dots'),
+      P(-56, -24, 'rgba(217,119,6,0.24)', '#d97706', 'Суглинки и галечник', '25 – 140 м', 'sand'),
+      P(-24, 10, 'rgba(100,116,139,0.34)', '#94a3b8', 'Осадочные песчаники', '140 – 310 м', 'lines'),
+      P(10, 44, curCol + '66', curCol, 'Залежь: ' + curType, '310 – 480 м', 'ore'),
+      P(44, 74, 'rgba(30,41,59,0.72)', '#475569', 'Кристаллический щит', 'глубже 480 м', 'crack')
+    );
+
+    const proj = (x, y, z) => {
+      const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
+      const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
+      const y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX);
+      const z2 = y * Math.sin(rotX) + z1 * Math.cos(rotX);
+      const s = 460 / (460 + z2);
+      return P(w * 0.35 + x1 * s, h * 0.55 + y2 * s);
     };
-    const sz = 76;
-    drawBox(-sz, sz, 35, 68, -sz, sz, 'rgba(30,41,59,0.55)', '#475569');
-    drawBox(-sz, sz, 5, 35, -sz, sz, curCol + '55', curCol);
-    drawBox(-sz, sz, -42, 5, -sz, sz, 'rgba(100,116,139,0.28)', '#64748b');
-    drawBox(-sz, sz, -64, -42, -sz, sz, 'rgba(34,197,94,0.24)', '#22c55e');
-    drawBox(-26, 26, -69, -64, -22, 22, 'rgba(56,189,248,0.28)', '#38bdf8', 1.2);
-    const legs = P(P(-12,-69,-12),P(12,-69,-12),P(12,-69,12),P(-12,-69,12)), tops = P(P(-3.5,-138,-3.5),P(3.5,-138,-3.5),P(3.5,-138,3.5),P(-3.5,-138,3.5));
-    for (let i = 0; i < 4; i++) {
-      const ni = (i + 1) % 4, p1 = proj(...legs.at(i)), p2 = proj(...tops.at(i)), p3 = proj(...tops.at(ni));
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.stroke();
-      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(...p2); ctx.lineTo(...p3); ctx.stroke();
-    }
-    const pTop = proj(0, -138, 0), pPipe = proj(0, 20, 0);
-    ctx.strokeStyle = curCol; ctx.lineWidth = 2.5; ctx.setLineDash(P(4, 3)); ctx.beginPath(); ctx.moveTo(...pTop); ctx.lineTo(...pPipe); ctx.stroke(); ctx.setLineDash(P());
-    P(P(-53,'Почва / тайга','#22c55e'),P(-19,'Осадочные породы','#94a3b8'),P(20,'Пласт: ' + curType,curCol),P(52,'Фундамент','#64748b')).forEach(([my, txt, col]) => {
-      const rp = P(P(-sz,my,-sz),P(sz,my,-sz),P(sz,my,sz),P(-sz,my,sz)).map(p => proj(...p)).reduce((a, b) => b.at(0) > a.at(0) ? b : a);
-      const rx = rp.at(0), ry = rp.at(1), lx2 = Math.min(w - 115, rx + 18);
-      ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(lx2, ry); ctx.stroke();
-      ctx.fillStyle = 'rgba(9,14,28,0.85)'; ctx.fillRect(lx2 + 3, ry - 9, 110, 16);
-      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(txt.slice(0, 17), lx2 + 6, ry + 3);
+
+    const sz = 78;
+    const faces = P(P(4,5,6,7), P(0,1,5,4), P(1,2,6,5), P(2,3,7,6), P(3,0,4,7), P(0,1,2,3));
+
+    layers.forEach(([y1, y2, fill, stroke, title, depth, tex], li) => {
+      const pts = P(P(-sz,y1,-sz),P(sz,y1,-sz),P(sz,y1,sz),P(-sz,y1,sz),P(-sz,y2,-sz),P(sz,y2,-sz),P(sz,y2,sz),P(-sz,y2,sz)).map(p => proj(...p));
+      ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = li === 3 ? 1.8 : 1.1;
+      faces.forEach((f, fi) => {
+        if (fi === 5 && li > 0) return;
+        ctx.beginPath();
+        f.forEach((idx, i) => i ? ctx.lineTo(...pts.at(idx)) : ctx.moveTo(...pts.at(idx)));
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+
+      const ym = (y1 + y2) / 2;
+      ctx.strokeStyle = stroke; ctx.lineWidth = 0.8; ctx.globalAlpha = 0.45;
+      for (let t = -55; t <= 55; t += 22) {
+        const pA = proj(t, ym, sz), pB = proj(t + 8, ym + (tex === 'crack' ? 5 : 0), sz);
+        ctx.beginPath(); ctx.moveTo(pA.at(0), pA.at(1)); ctx.lineTo(pB.at(0), pB.at(1)); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     });
+
+    P(P(-55,-48),P(-48,52),P(52,-45),P(46,56),P(-35,44)).forEach(([tx, tz]) => {
+      const b = proj(tx, -72, tz), top = proj(tx, -85, tz);
+      ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(b.at(0), b.at(1)); ctx.lineTo(top.at(0), top.at(1)); ctx.stroke();
+    });
+
+    const p1 = proj(-26,-76,-22), p2 = proj(26,-76,-22), p3 = proj(26,-76,22), p4 = proj(-26,-76,22);
+    ctx.fillStyle = 'rgba(56,189,248,0.35)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(p1.at(0),p1.at(1)); ctx.lineTo(p2.at(0),p2.at(1)); ctx.lineTo(p3.at(0),p3.at(1)); ctx.lineTo(p4.at(0),p4.at(1)); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    const legs = P(P(-12,-76,-12),P(12,-76,-12),P(12,-76,12),P(-12,-76,12)), tops = P(P(-3.5,-144,-3.5),P(3.5,-144,-3.5),P(3.5,-144,3.5),P(-3.5,-144,3.5));
+    for (let i = 0; i < 4; i++) {
+      const ni = (i + 1) % 4, a = proj(...legs.at(i)), b = proj(...tops.at(i)), c = proj(...tops.at(ni));
+      const m1 = proj(legs.at(i).at(0)*0.65, -110, legs.at(i).at(2)*0.65), m2 = proj(legs.at(ni).at(0)*0.65, -110, legs.at(ni).at(2)*0.65);
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(a.at(0),a.at(1)); ctx.lineTo(b.at(0),b.at(1)); ctx.stroke();
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(b.at(0),b.at(1)); ctx.lineTo(c.at(0),c.at(1)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(m1.at(0),m1.at(1)); ctx.lineTo(m2.at(0),m2.at(1)); ctx.stroke();
+    }
+
+    const pTop = proj(0, -144, 0), pPipe = proj(0, 26, 0);
+    ctx.strokeStyle = curCol; ctx.lineWidth = 2.8; ctx.setLineDash(P(5, 3));
+    ctx.beginPath(); ctx.moveTo(pTop.at(0), pTop.at(1)); ctx.lineTo(pPipe.at(0), pPipe.at(1)); ctx.stroke(); ctx.setLineDash(P());
+    ctx.fillStyle = curCol; ctx.beginPath(); ctx.arc(pPipe.at(0), pPipe.at(1), 4.5, 0, Math.PI * 2); ctx.fill();
+
+    layers.forEach(([y1, y2, fill, stroke, title, depth]) => {
+      const ym = (y1 + y2) / 2;
+      const rp = P(P(-sz,ym,-sz),P(sz,ym,-sz),P(sz,ym,sz),P(-sz,ym,sz)).map(p => proj(...p)).reduce((a, b) => b.at(0) > a.at(0) ? b : a);
+      const rx = rp.at(0), ry = rp.at(1), lx2 = Math.min(w - 175, rx + 20);
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(lx2, ry); ctx.stroke();
+      ctx.fillStyle = stroke; ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = 'rgba(9,14,28,0.88)'; ctx.fillRect(lx2 + 4, ry - 15, 165, 28);
+      ctx.strokeStyle = stroke; ctx.lineWidth = 0.8; ctx.strokeRect(lx2 + 4, ry - 15, 165, 28);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px sans-serif'; ctx.fillText(title.slice(0, 24), lx2 + 9, ry - 3);
+      ctx.fillStyle = stroke; ctx.font = '9px monospace'; ctx.fillText('Глубина: ' + depth, lx2 + 9, ry + 9);
+    });
+
     anim3d = requestAnimationFrame(draw3DBlock);
   }
+
   c3d.onclick = () => { m.style.display = 'none'; cancelAnimationFrame(anim3d); };
 
   function createCardBanner(cat) {
