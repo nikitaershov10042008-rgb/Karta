@@ -293,22 +293,101 @@
   }
 
   c3d.onclick = () => { m.style.display = 'none'; cancelAnimationFrame(anim3d); };
+  const wikiBase = 'https://upload.' + 'wikimedia.org/wikipedia/commons/thumb/';
+  const histPhotos = {
+    'Самотлорское': wikiBase + 'a/a7/%D0%A4%D0%BE%D1%82%D0%BE_%D0%A1%D0%B0%D0%BC%D0%BE%D1%82%D0%BB%D0%BE%D1%80%D0%B0_%D1%81_%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%85%D0%B0.jpg/640px-%D0%A4%D0%BE%D1%82%D0%BE_%D0%A1%D0%B0%D0%BC%D0%BE%D1%82%D0%BB%D0%BE%D1%80%D0%B0_%D1%81_%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%85%D0%B0.jpg',
+    'Уренгойское': wikiBase + '6/6b/%D0%A3%D1%80%D0%B5%D0%BD%D0%B3%D0%BE%D0%B9%D1%81%D0%BA%D0%B0%D1%8F_%D0%93%D0%A0%D0%AD%D0%A1.jpg/640px-%D0%A3%D1%80%D0%B5%D0%BD%D0%B3%D0%BE%D0%B9%D1%81%D0%BA%D0%B0%D1%8F_%D0%93%D0%A0%D0%AD%D0%A1.jpg',
+    'Ямбургское': wikiBase + '4/4c/Jamburg_Ansicht.JPG/640px-Jamburg_Ansicht.JPG',
+    'Бачатское': wikiBase + 'c/c5/BelAZ_75600.JPG/640px-BelAZ_75600.JPG',
+    'Распадское': wikiBase + '8/87/Mining_in_Mezhdurechensk.jpg/640px-Mining_in_Mezhdurechensk.jpg'
+  };
 
-  function createCardBanner(cat) {
-    const c = (categoryStyles[cat] && categoryStyles[cat].color) || '#38bdf8';
-    const cv = document.createElement('canvas'); cv.className = 'popup-img'; cv.width = 300; cv.height = 95;
-    cv.style.cssText = 'width:100%;height:95px;border-radius:6px;margin-bottom:8px;border:1px solid rgba(56,189,248,0.35);display:block;background:#090e1c;';
+  function createCardBanner(d) {
+    const cat = d ? d.c : 'ресурс';
+    const yr = d ? d.d : '1960';
+    const name = d ? d.n : '';
+    const wrap = document.createElement('div');
+    wrap.className = 'popup-img';
+    wrap.style.cssText = 'position:relative;width:100%;height:115px;border-radius:6px;margin-bottom:8px;border:1px solid rgba(217,119,6,0.45);overflow:hidden;background:#1c1917;';
+
+    const cv = document.createElement('canvas');
+    cv.width = 300; cv.height = 115;
+    cv.style.cssText = 'width:100%;height:100%;display:block;';
     const g = cv.getContext('2d');
-    g.strokeStyle = 'rgba(56,189,248,0.14)'; g.lineWidth = 1;
-    for (let x = 30; x < 300; x += 45) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 95); g.stroke(); }
-    for (let y = 24; y < 95; y += 24) { g.beginPath(); g.moveTo(0, y); g.lineTo(300, y); g.stroke(); }
-    g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 2.2;
-    g.beginPath(); g.moveTo(134, 74); g.lineTo(150, 26); g.lineTo(166, 74); g.moveTo(139, 58); g.lineTo(161, 58); g.moveTo(144, 42); g.lineTo(156, 42); g.stroke();
-    g.beginPath(); g.arc(150, 52, 24, 0, Math.PI * 2); g.globalAlpha = 0.18; g.fill(); g.globalAlpha = 1;
-    g.font = 'bold 10px monospace'; g.fillText('// ' + cat.toUpperCase(), 10, 16);
-    g.fillStyle = '#94a3b8'; g.font = '9px monospace'; g.fillText('СЕКТОР: ЗАПАДНАЯ СИБИРЬ', 10, 87);
-    return cv;
+
+    const grad = g.createLinearGradient(0, 0, 0, 115);
+    grad.addColorStop(0, '#292524'); grad.addColorStop(0.65, '#1c1917'); grad.addColorStop(1, '#0c0a09');
+    g.fillStyle = grad; g.fillRect(0, 0, 300, 115);
+
+    g.fillStyle = 'rgba(217,119,6,0.12)';
+    for (let i = 0; i < 180; i++) {
+      g.fillRect((i * 73) % 300, (i * 41) % 115, 1.5, 1.5);
+    }
+
+    g.strokeStyle = '#d6d3d1'; g.fillStyle = '#a8a29e'; g.lineWidth = 1.8;
+    if (/уголь|руд|металл|золот|неруд/i.test(cat)) {
+      g.beginPath(); g.moveTo(45, 92); g.lineTo(105, 42); g.lineTo(155, 76); g.lineTo(205, 38); g.lineTo(265, 92); g.closePath();
+      g.globalAlpha = 0.25; g.fill(); g.globalAlpha = 0.85; g.stroke();
+      g.strokeRect(138, 66, 24, 14);
+    } else if (/газ/i.test(cat)) {
+      g.beginPath(); g.moveTo(50, 88); g.lineTo(250, 88); g.moveTo(85, 88); g.lineTo(85, 62); g.lineTo(215, 62); g.lineTo(215, 88); g.stroke();
+      g.beginPath(); g.arc(150, 42, 12, 0, Math.PI * 2); g.globalAlpha = 0.4; g.fill(); g.globalAlpha = 1;
+    } else {
+      g.beginPath(); g.moveTo(132, 92); g.lineTo(150, 26); g.lineTo(168, 92); g.moveTo(138, 70); g.lineTo(162, 70); g.moveTo(143, 48); g.lineTo(157, 48); g.stroke();
+      g.beginPath(); g.moveTo(65, 92); g.lineTo(65, 65); g.lineTo(95, 75); g.stroke();
+    }
+
+    g.strokeStyle = 'rgba(217,119,6,0.45)'; g.lineWidth = 1;
+    g.strokeRect(6, 6, 288, 103);
+
+    g.fillStyle = '#fbbf24'; g.font = 'bold 10px monospace';
+    g.fillText('АРХИВ ЭКСПЕДИЦИИ // ' + yr + ' Г.', 14, 21);
+    g.fillStyle = '#d6d3d1'; g.font = '9px monospace';
+    g.fillText('ОБЪЕКТ: ' + name.toUpperCase().slice(0, 26), 14, 102);
+
+    wrap.appendChild(cv);
+
+    const url = (d && d.img) || histPhotos[name];
+    if (url) {
+      const img = document.createElement('img');
+      img.src = url;
+      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(45%) contrast(112%) brightness(85%);opacity:0;transition:opacity 0.4s;';
+      img.onload = () => { img.style.opacity = '1'; };
+      img.onerror = () => img.remove();
+      wrap.appendChild(img);
+
+      const stamp = document.createElement('div');
+      stamp.textContent = 'ФОТОАРХИВ // ' + yr + ' Г.';
+      stamp.style.cssText = 'position:absolute;bottom:6px;left:8px;background:rgba(12,10,9,0.82);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);padding:2px 6px;border-radius:4px;font:bold 9px monospace;z-index:2;';
+      wrap.appendChild(stamp);
+    }
+
+    return wrap;
   }
+
+  map.on('popupopen', e => {
+    const body = e.popup.getElement().querySelector('.popup-body'), title = e.popup.getElement().querySelector('.popup-header');
+    if (!body) return;
+    const name = title ? title.textContent.trim() : 'Месторождение', d = depositsData.find(x => x.n === name);
+    if (!body.querySelector('.popup-img')) body.insertBefore(createCardBanner(d), body.firstChild);
+    if (!body.querySelector('.btn-3d')) {
+      const btn = document.createElement('button'); btn.className = 'btn-3d'; btn.textContent = '🧊 3D-разрез пласта';
+      btn.onclick = () => { curName = name; curType = d ? d.c : 'порода'; curCol = (d && categoryStyles[d.c] && categoryStyles[d.c].color) || '#38bdf8'; t3d.textContent = 'Гео-разрез 3D: ' + curName; m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock(); };
+      body.appendChild(btn);
+    }
+    if (d && !body.querySelector('.btn-cmp')) {
+      const cBtn = document.createElement('button'); cBtn.className = 'btn-cmp';
+      cBtn.textContent = cmpList.length ? '⚖️ Сравнить с: ' + cmpList.at(0).n : '⚖️ Выбрать для сравнения';
+      cBtn.style.cssText = 'display:block;width:100%;margin-top:6px;padding:7px;background:rgba(15,23,42,0.95);color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;font-weight:600;font-size:11px;cursor:pointer;';
+      cBtn.onclick = () => {
+        if (cmpList.some(x => x.n === d.n)) return;
+        cmpList.push(d);
+        if (cmpList.length === 1) cBtn.textContent = '✓ Выбрано! Откройте 2-й объект';
+        else { showCompare(cmpList.at(0), cmpList.at(1)); map.closePopup(); }
+      };
+      body.appendChild(cBtn);
+    }
+  });
 
   let cmpList = P();
   const cmpModal = document.createElement('div');
@@ -349,7 +428,7 @@
     const body = e.popup.getElement().querySelector('.popup-body'), title = e.popup.getElement().querySelector('.popup-header');
     if (!body) return;
     const name = title ? title.textContent.trim() : 'Месторождение', d = depositsData.find(x => x.n === name);
-    if (!body.querySelector('.popup-img')) body.insertBefore(createCardBanner(d ? d.c : 'ресурс'), body.firstChild);
+   if (!body.querySelector('.popup-img')) body.insertBefore(createCardBanner(d), body.firstChild);
     if (!body.querySelector('.btn-3d')) {
       const btn = document.createElement('button'); btn.className = 'btn-3d'; btn.textContent = '🧊 3D-разрез пласта';
       btn.onclick = () => { curName = name; curType = d ? d.c : 'порода'; curCol = (d && categoryStyles[d.c] && categoryStyles[d.c].color) || '#38bdf8'; t3d.textContent = 'Гео-разрез 3D: ' + curName; m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock(); };
