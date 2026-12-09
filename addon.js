@@ -638,5 +638,176 @@
     gBtn.onclick = () => openGeoPassport(d);
     body.appendChild(gBtn);
   });
+  const cryoModal = document.createElement('div');
+  cryoModal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,9,20,0.92);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;';
+  const cryoCard = document.createElement('div');
+  cryoCard.style.cssText = 'width:min(580px,96vw);background:#090e1c;border:1px solid #38bdf8;border-radius:12px;padding:16px;color:#e2e8f0;box-shadow:0 0 35px rgba(56,189,248,0.25);';
+
+  const cryoHead = document.createElement('div');
+  cryoHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid rgba(56,189,248,0.3);padding-bottom:8px;';
+  const cryoTitle = document.createElement('span');
+  cryoTitle.style.cssText = 'color:#38bdf8;font-weight:700;font-size:13px;';
+  const closeCryo = document.createElement('button');
+  closeCryo.textContent = '✕';
+  closeCryo.style.cssText = 'background:none;border:1px solid #38bdf8;color:#38bdf8;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;';
+  closeCryo.onclick = () => { cryoModal.style.display = 'none'; };
+
+  const cryoBody = document.createElement('div');
+  cryoBody.style.cssText = 'display:grid;grid-template-columns:1.15fr 1fr;gap:12px;align-items:center;';
+  const cryoCv = document.createElement('canvas');
+  cryoCv.width = 280; cryoCv.height = 230;
+  cryoCv.style.cssText = 'width:100%;height:230px;background:#050914;border:1px solid rgba(56,189,248,0.3);border-radius:8px;display:block;';
+  const cryoSpecs = document.createElement('div');
+  cryoSpecs.style.cssText = 'font-size:12px;line-height:1.45;';
+
+  cryoHead.append(cryoTitle, closeCryo);
+  cryoBody.append(cryoCv, cryoSpecs);
+  cryoCard.append(cryoHead, cryoBody);
+  cryoModal.appendChild(cryoCard);
+  document.body.appendChild(cryoModal);
+
+  function openCurrentCryo(d) {
+    cryoTitle.textContent = '🧊 ВЕЧНАЯ МЕРЗЛОТА (ТЕКУЩЕЕ СОСТОЯНИЕ): ' + d.n.toUpperCase();
+    const seed = d.n.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    const isCont = d.lat >= 65.1;
+    const isDisc = d.lat >= 62.2 && d.lat < 65.1;
+
+    let zoneName = 'Сезонное промерзание (мерзлота отсутствует)';
+    let thick = '0 м (талые грунты)';
+    let groundTemp = '+' + (1.2 + (seed % 25) / 10).toFixed(1) + ' °C';
+    let activeLayer = '1.8 – 2.5 м (зимой)';
+    let iceContent = 'Отсутствует';
+    let tech = 'Стандартные свайные фундаменты';
+
+    if (isCont) {
+      const m = Math.round(310 + (d.lat - 65.1) * 35 + (seed % 30));
+      zoneName = 'Сплошная вечная мерзлота';
+      thick = m + ' м';
+      groundTemp = '-' + (4.2 + (d.lat - 65) * 0.65).toFixed(1) + ' °C';
+      activeLayer = (0.7 + (seed % 5) / 10).toFixed(1) + ' м (летом)';
+      iceContent = (35 + (seed % 20)) + ' % (высокольдистая)';
+      tech = 'Термостабилизаторы СОУ + теплоизоляция НКТ';
+    } else if (isDisc) {
+      const m = Math.round(65 + (d.lat - 62.2) * 45 + (seed % 25));
+      zoneName = 'Прерывистая / островная мерзлота';
+      thick = m + ' м (с таликами)';
+      groundTemp = '-' + (0.6 + (d.lat - 62.2) * 0.8).toFixed(1) + ' °C';
+      activeLayer = (1.4 + (seed % 7) / 10).toFixed(1) + ' м (летом)';
+      iceContent = (18 + (seed % 15)) + ' % (среднельдистая)';
+      tech = 'Свайное поле с охлаждающими установками';
+    }
+
+    const rows = P(
+      P('Криологическая зона', zoneName),
+      P('Мощность мерзлоты (ММП)', thick),
+      P('Температура грунта', groundTemp),
+      P('Сезонный слой (СТС)', activeLayer),
+      P('Льдистость породы', iceContent),
+      P('Инженерная защита', tech)
+    );
+
+    cryoSpecs.innerHTML = '';
+    rows.forEach(([k, v]) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:5px 0;border-bottom:1px solid rgba(56,189,248,0.16);';
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'color:#94a3b8;font-size:10px;';
+      lbl.textContent = k;
+      const val = document.createElement('div');
+      val.style.cssText = 'color:#f8fafc;font-weight:700;font-family:monospace;font-size:11px;';
+      val.textContent = v;
+      row.append(lbl, val);
+      cryoSpecs.appendChild(row);
+    });
+
+    const ctx = cryoCv.getContext('2d'), w = 280, h = 230;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, w, 46);
+
+    if (isCont || isDisc) {
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(0, 46, w, 24);
+
+      const iceGrad = ctx.createLinearGradient(0, 70, 0, h - 28);
+      iceGrad.addColorStop(0, isCont ? '#0284c7' : '#0369a1');
+      iceGrad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = iceGrad;
+      ctx.fillRect(0, 70, w, h - 98);
+
+      ctx.fillStyle = 'rgba(224,242,254,0.35)';
+      P(65, 195, 240).forEach(wx => {
+        ctx.beginPath();
+        ctx.moveTo(wx - 10, 70); ctx.lineTo(wx + 10, 70); ctx.lineTo(wx, 118);
+        ctx.closePath(); ctx.fill();
+      });
+
+      if (isDisc) {
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.ellipse(215, 125, 38, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.font = '9px monospace';
+        ctx.fillText('Талик', 201, 128);
+      }
+
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(0, h - 28, w, 28);
+    } else {
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(0, 46, w, 26);
+      ctx.fillStyle = '#292524';
+      ctx.fillRect(0, 72, w, h - 72);
+    }
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(134, 22, 12, h - 22);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.strokeRect(131, 22, 18, h - 48);
+
+    if (isCont || isDisc) {
+      P(92, 188).forEach(sx => {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(sx - 4, 32, 8, 145);
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(sx + 7, 16); ctx.lineTo(sx + 7, 175); ctx.stroke();
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(sx + 3, 12, 8, 7);
+      });
+    }
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(75, 28, 130, 6);
+
+    ctx.font = 'bold 9px monospace';
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(isCont || isDisc ? 'СТС (талый): ' + activeLayer : 'Промерзание: ' + activeLayer, 8, 61);
+
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillText(isCont || isDisc ? 'ММП: ' + thick + ' (' + groundTemp + ')' : 'Талый грунт (' + groundTemp + ')', 8, 92);
+
+    if (isCont || isDisc) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('СОУ (охлаждение)', 16, 22);
+    }
+
+    cryoModal.style.display = 'flex';
+  }
+
+  map.on('popupopen', e => {
+    const body = e.popup.getElement().querySelector('.popup-body');
+    const title = e.popup.getElement().querySelector('.popup-header');
+    if (!body || body.querySelector('.btn-cryo')) return;
+    const name = title ? title.textContent.trim() : '';
+    const d = depositsData.find(x => x.n === name);
+    if (!d) return;
+
+    const cBtn = document.createElement('button');
+    cBtn.className = 'btn-cryo';
+    cBtn.textContent = '🧊 Вечная мерзлота';
+    cBtn.style.cssText = 'display:block;width:100%;margin-top:6px;padding:7px;background:rgba(56,189,248,0.14);color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;';
+    cBtn.onclick = () => openCurrentCryo(d);
+    body.appendChild(cBtn);
+  });
 
 })();
