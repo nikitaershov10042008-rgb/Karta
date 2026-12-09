@@ -9,13 +9,15 @@
       g.fillStyle = '#334155'; g.strokeStyle = '#f59e0b'; g.lineWidth = 1.4;
       g.fillRect(28, 56, 75, 22); g.strokeRect(28, 56, 75, 22);
 
-      P(125, 148, 172).forEach((cx, i) => {
+     Array.of(125, 148, 172).forEach((cx, i) => {
+
         const ch = 46 - i * 6;
         g.fillStyle = '#475569'; g.fillRect(cx, 78 - ch, 12, ch);
         g.strokeStyle = '#fbbf24'; g.strokeRect(cx, 78 - ch, 12, ch);
       });
 
-      P(210, 242).forEach(rx => {
+      Array.of(210, 242).forEach(rx => {
+
         g.fillStyle = '#64748b'; g.fillRect(rx, 62, 24, 16);
         g.strokeStyle = '#cbd5e1'; g.strokeRect(rx, 62, 24, 16);
       });
