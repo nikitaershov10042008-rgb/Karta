@@ -65,7 +65,6 @@
   let pipesOn = true ;
   const btnPipes = document.createElement('button'); btnPipes.className = 'pro-btn'; btnPipes.textContent = '🛢️ Магистрали';
   btnPipes.onclick = () => { pipesOn = !pipesOn; pipesOn ? map.addLayer(pipesLayer) : map.removeLayer(pipesLayer); btnPipes.style.opacity = pipesOn ? '1' : '0.45'; };
-  btnReg.onclick = () => { regOn = !regOn; regOn ? map.addLayer(regLayer) : map.removeLayer(regLayer); btnReg.style.opacity = regOn ? '1' : '0.45'; };
   bar.appendChild(btnPipes);
 
   const objList = document.createElement('div'); objList.className = 'obj-list'; cp.appendChild(objList);
