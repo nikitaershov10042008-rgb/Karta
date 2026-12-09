@@ -866,5 +866,80 @@
   };
   bar.appendChild(btnPlants);
 
+  const info3d = document.createElement('div');
+  info3d.id = 'info3d';
+  info3d.style.cssText = 'position:absolute;bottom:14px;left:14px;z-index:20;width:min(310px,85vw);background:rgba(9,14,28,0.92);border:1px solid rgba(56,189,248,0.45);border-left:3px solid #38bdf8;border-radius:8px;padding:10px 12px;color:#e2e8f0;font-size:11px;line-height:1.45;backdrop-filter:blur(8px);';
+  document.getElementById('m3d-box').appendChild(info3d);
+
+  function fill3DInfo(obj) {
+    if (!obj) return;
+    if (obj.isPlant) {
+      info3d.style.borderLeftColor = '#f59e0b';
+      info3d.innerHTML =
+        '<div style="color:#fbbf24;font-weight:700;margin-bottom:4px;">🏭 ПАСПОРТ ПЕРЕРАБОТКИ</div>' +
+        '<div><strong>Отрасль:</strong> ' + obj.t + '</div>' +
+        '<div><strong>Сырьё:</strong> ' + obj.r + '</div>' +
+        '<div><strong>Мощность:</strong> ' + obj.cap + '</div>' +
+        '<div><strong>Технология:</strong> Глубокая переработка и выпуск товарной продукции</div>';
+      return;
+    }
+    const cat = (obj.c || '').toLowerCase();
+    const isHydro = /нефть|газ/i.test(cat);
+    const seed = obj.n.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    const age = isHydro ? 'Юрско-меловой (145–66 млн лет)' : 'Палеозойский (350–250 млн лет)';
+    const rock = cat.includes('газ') ? 'Песчаники и алевролиты (сеноман)' : (cat.includes('нефть') ? 'Аргиллиты и песчаники (баженовская/тюменская свита)' : (cat.includes('уголь') ? 'Угленосные алевролиты и аргиллиты' : 'Скарновые и магматические породы'));
+    const method = isHydro ? 'Кустовое наклонно-направленное бурение' : (cat.includes('уголь') ? 'Открытый карьерный / шахтный способ' : 'Карьерная и подземная выемка');
+    const kin = isHydro ? (32 + (seed % 18)) + ' %' : (78 + (seed % 14)) + ' %';
+
+    info3d.style.borderLeftColor = curCol;
+    info3d.innerHTML =
+      '<div style="color:#38bdf8;font-weight:700;margin-bottom:4px;">📋 ГЕОЛОГО-ПРОМЫСЛОВАЯ СВОДКА</div>' +
+      '<div><strong>Возраст пород:</strong> ' + age + '</div>' +
+      '<div><strong>Коллектор / руда:</strong> ' + rock + '</div>' +
+      '<div><strong>Способ добычи:</strong> ' + method + '</div>' +
+      '<div><strong>Коэф. извлечения:</strong> ' + kin + ' | <strong>Район:</strong> ' + (obj.l || '').split(',')[0] + '</div>';
+  }
+
+  map.on('popupopen', e => {
+    const popupEl = e.popup.getElement();
+    const body = popupEl.querySelector('.popup-body');
+    const title = popupEl.querySelector('.popup-header');
+    if (!body || !title) return;
+
+    const rawTitle = title.textContent.replace('🏭', '').trim();
+    const plant = plantsData.find(x => x.n === rawTitle);
+
+    if (plant) {
+      const box = body.querySelector('.popup-img');
+      const cv = box && box.querySelector('canvas');
+      if (cv && window.renderArchivePhoto) {
+        window.renderArchivePhoto(cv.getContext('2d'), Object.assign({ isPlant: true }, plant));
+      }
+      const oldBtn = body.querySelector('.btn-3d');
+      if (oldBtn) {
+        oldBtn.textContent = '🏭 3D-схема промкомплекса';
+        oldBtn.style.background = 'linear-gradient(90deg, #b45309, #f59e0b)';
+        oldBtn.onclick = () => {
+          curName = plant.n; curType = plant.t; curCol = '#f59e0b';
+          t3d.textContent = 'Промкомплекс 3D: ' + plant.n;
+          fill3DInfo(Object.assign({ isPlant: true }, plant));
+          m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock();
+        };
+      }
+      return;
+    }
+
+    const dep = depositsData.find(x => x.n === rawTitle);
+    const btn3d = body.querySelector('.btn-3d');
+    if (dep && btn3d) {
+      btn3d.onclick = () => {
+        curName = dep.n; curType = dep.c;
+        curCol = (categoryStyles[dep.c] && categoryStyles[dep.c].color) || '#38bdf8';
+        t3d.textContent = 'Гео-разрез 3D: ' + dep.n;
+        fill3DInfo(dep);
+        m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock();
+      };
+    }
+  });
 
 })();
