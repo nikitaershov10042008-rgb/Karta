@@ -384,18 +384,19 @@
       btn.onclick = () => { curName = name; curType = d ? d.c : 'порода'; curCol = (d && categoryStyles[d.c] && categoryStyles[d.c].color) || '#38bdf8'; t3d.textContent = 'Гео-разрез 3D: ' + curName; m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock(); };
       body.appendChild(btn);
     }
-    if (d && !body.querySelector('.btn-cmp')) {
-      const cBtn = document.createElement('button'); cBtn.className = 'btn-cmp';
-      cBtn.textContent = cmpList.length ? '⚖️ Сравнить с: ' + cmpList.at(0).n : '⚖️ Выбрать для сравнения';
-      cBtn.style.cssText = 'display:block;width:100%;margin-top:6px;padding:7px;background:rgba(15,23,42,0.95);color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;font-weight:600;font-size:11px;cursor:pointer;';
-      cBtn.onclick = () => {
-        if (cmpList.some(x => x.n === d.n)) return;
-        cmpList.push(d);
-        if (cmpList.length === 1) cBtn.textContent = '✓ Выбрано! Откройте 2-й объект';
-        else { showCompare(cmpList.at(0), cmpList.at(1)); map.closePopup(); }
-      };
-      body.appendChild(cBtn);
+        if (d && d.img) {
+      const img = document.createElement('img');
+      img.src = d.img;
+      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(25%) contrast(108%) brightness(92%);z-index:1;';
+      img.onerror = () => img.remove();
+      wrap.appendChild(img);
+
+      const stamp = document.createElement('div');
+      stamp.textContent = 'АРХИВ // ' + (d.d || '1965') + ' Г.';
+      stamp.style.cssText = 'position:absolute;bottom:6px;left:8px;background:rgba(12,10,9,0.82);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);padding:2px 6px;border-radius:4px;font:bold 9px monospace;z-index:2;';
+      wrap.appendChild(stamp);
     }
+
   });
 
   let cmpList = P();
