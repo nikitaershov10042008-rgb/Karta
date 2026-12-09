@@ -365,12 +365,6 @@
       img.onerror = () => img.remove();
       wrap.appendChild(img);
 
-      const stamp = document.createElement('div');
-      stamp.textContent = 'ФОТОАРХИВ // ' + yr + ' Г.';
-      stamp.style.cssText = 'position:absolute;bottom:6px;left:8px;background:rgba(12,10,9,0.82);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);padding:2px 6px;border-radius:4px;font:bold 9px monospace;z-index:2;';
-      wrap.appendChild(stamp);
-    }
-
     return wrap;
   }
 
