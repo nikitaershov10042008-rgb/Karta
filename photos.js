@@ -1,6 +1,13 @@
 (function() {
   window.renderArchivePhoto = function(g, d) {
     if (!g || !d) return;
+    const box = g.canvas && g.canvas.parentElement;
+    if (box) box.querySelectorAll('div').forEach(el => el.remove());
+    const bg = g.createLinearGradient(0, 0, 0, 115);
+    bg.addColorStop(0, '#292524'); bg.addColorStop(0.65, '#1c1917'); bg.addColorStop(1, '#0c0a09');
+    g.fillStyle = bg; g.fillRect(0, 0, 300, 115);
+    g.fillStyle = '#fbbf24'; g.font = 'bold 10px monospace';
+    g.fillText('АРХИВ ЭКСПЕДИЦИИ // ' + (d.d || '1965') + ' Г.', 14, 21);
 
     let h = 2166136261;
     const key = d.n + d.lat + d.lng;
