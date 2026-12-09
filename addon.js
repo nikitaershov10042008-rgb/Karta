@@ -270,18 +270,23 @@
     ctx.beginPath(); ctx.moveTo(pTop.at(0), pTop.at(1)); ctx.lineTo(pPipe.at(0), pPipe.at(1)); ctx.stroke(); ctx.setLineDash(P());
     ctx.fillStyle = curCol; ctx.beginPath(); ctx.arc(pPipe.at(0), pPipe.at(1), 4.5, 0, Math.PI * 2); ctx.fill();
 
+      let prevY = -999;
     layers.forEach(([y1, y2, fill, stroke, title, depth]) => {
       const ym = (y1 + y2) / 2;
       const rp = P(P(-sz,ym,-sz),P(sz,ym,-sz),P(sz,ym,sz),P(-sz,ym,sz)).map(p => proj(...p)).reduce((a, b) => b.at(0) > a.at(0) ? b : a);
-      const rx = rp.at(0), ry = rp.at(1), lx2 = Math.min(w - 175, rx + 20);
-      ctx.strokeStyle = stroke; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(lx2, ry); ctx.stroke();
-      ctx.fillStyle = stroke; ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, Math.PI * 2); ctx.fill();
+      const rx = rp.at(0), ry = rp.at(1);
+      const cy = Math.max(ry, prevY + 44);
+      prevY = cy;
+      const lx2 = Math.min(w - 250, rx + 26);
 
-      ctx.fillStyle = 'rgba(9,14,28,0.88)'; ctx.fillRect(lx2 + 4, ry - 15, 165, 28);
-      ctx.strokeStyle = stroke; ctx.lineWidth = 0.8; ctx.strokeRect(lx2 + 4, ry - 15, 165, 28);
-      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px sans-serif'; ctx.fillText(title.slice(0, 24), lx2 + 9, ry - 3);
-      ctx.fillStyle = stroke; ctx.font = '9px monospace'; ctx.fillText('Глубина: ' + depth, lx2 + 9, ry + 9);
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(lx2, cy); ctx.stroke();
+      ctx.fillStyle = stroke; ctx.beginPath(); ctx.arc(rx, ry, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = 'rgba(9,14,28,0.92)'; ctx.fillRect(lx2 + 4, cy - 19, 238, 38);
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.strokeRect(lx2 + 4, cy - 19, 238, 38);
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(title.slice(0, 26), lx2 + 12, cy - 3);
+      ctx.fillStyle = stroke; ctx.font = 'bold 12px monospace'; ctx.fillText('Глубина: ' + depth, lx2 + 12, cy + 13);
     });
 
     anim3d = requestAnimationFrame(draw3DBlock);
