@@ -51,7 +51,7 @@
   });
   document.body.appendChild(bar);
 
-  const pipesLayer = L.layerGroup().addTo(map), regLayer = L.layerGroup().addTo(map);
+  const pipesLayer = L.layerGroup().addTo(map);
   P(
     { name: 'Газопровод Уренгой — Помары — Ужгород', col: '#38bdf8', pts: P(P(66.25,76.75),P(65.9,74.2),P(65.53,72.51),P(65.1,69.0),P(64.4,66.2),P(63.8,63.5),P(63.3,60.2)) },
     { name: 'Нефтепровод Самотлор — Омск — Анжеро-Судженск', col: '#f59e0b', pts: P(P(61.13,76.75),P(60.95,76.55),P(61.25,73.4),P(60.5,71.2),P(58.2,68.26),P(57.15,65.53),P(56.1,69.5),P(55.0,73.37)) },
@@ -61,28 +61,10 @@
     L.polyline(r.pts, { color: r.col, weight: 2.4, opacity: 0.95, dashArray: '8, 6', lineJoin: 'round', className: 'neon-pipe' }).bindTooltip(r.name, { sticky: true }).addTo(pipesLayer);
   });
 
-  P(
-    { name: 'ЯНАО', center: P(67.2, 75.5), pts: P(P(72.8,67.5),P(72.5,73.5),P(71.8,79.5),P(69.2,83.5),P(66.5,84.5),P(64.2,82.5),P(64.2,76.0),P(64.8,71.0),P(64.5,64.5),P(66.8,64.0),P(69.5,65.5)) },
-    { name: 'ХМАО — ЮГРА', center: P(61.6, 72.5), pts: P(P(64.5,61.0),P(64.8,71.0),P(64.2,76.0),P(64.2,82.5),P(62.2,84.8),P(59.8,84.0),P(59.0,78.5),P(59.2,72.0),P(59.8,65.5),P(61.5,60.5)) },
-    { name: 'ТЮМЕНСКАЯ ОБЛ.', center: P(57.4, 68.5), pts: P(P(59.8,64.5),P(59.2,72.0),P(58.5,74.8),P(56.2,71.5),P(55.4,69.0),P(55.8,64.8),P(57.8,63.2)) },
-    { name: 'ТОМСКАЯ ОБЛ.', center: P(58.6, 82.5), pts: P(P(60.6,76.5),P(60.8,84.5),P(59.5,88.8),P(57.2,88.5),P(56.0,85.2),P(56.4,81.0),P(57.8,76.5)) },
-    { name: 'ОМСКАЯ ОБЛ.', center: P(56.1, 73.4), pts: P(P(58.4,71.0),P(58.2,76.2),P(56.2,76.5),P(54.0,75.5),P(53.8,71.2),P(55.8,70.5)) },
-    { name: 'НОВОСИБИРСКАЯ ОБЛ.', center: P(55.3, 79.6), pts: P(P(57.0,75.8),P(56.8,84.2),P(55.0,84.8),P(53.6,82.5),P(53.8,77.2),P(55.2,75.5)) },
-    { name: 'КУЗБАСС', center: P(54.6, 87.2), pts: P(P(56.6,85.0),P(56.5,89.2),P(54.2,89.5),P(52.4,88.8),P(52.8,85.5),P(54.8,84.8)) },
-    { name: 'АЛТАЙСКИЙ КРАЙ', center: P(52.2, 82.5), pts: P(P(54.2,78.5),P(54.0,85.2),P(51.8,86.2),P(50.6,82.0),P(51.5,78.2)) }
-  ).forEach(r => {
-    const poly = L.polygon(r.pts, { color: '#38bdf8', weight: 1.6, opacity: 0.75, fillColor: '#38bdf8', fillOpacity: 0.05 });
-    poly.on('mouseover', () => poly.setStyle({ fillOpacity: 0.2, weight: 2.6, color: '#7dd3fc' }));
-    poly.on('mouseout', () => poly.setStyle({ fillOpacity: 0.05, weight: 1.6, color: '#38bdf8' }));
-    poly.addTo(regLayer);
-    const badge = document.createElement('div'); badge.className = 'reg-badge'; badge.textContent = r.name;
-    L.marker(r.center, { interactive: false, icon: L.divIcon({ className: '', html: badge.outerHTML }) }).addTo(regLayer);
-  });
 
-  let pipesOn = true, regOn = true;
+  let pipesOn = true ;
   const btnPipes = document.createElement('button'); btnPipes.className = 'pro-btn'; btnPipes.textContent = '🛢️ Магистрали';
   btnPipes.onclick = () => { pipesOn = !pipesOn; pipesOn ? map.addLayer(pipesLayer) : map.removeLayer(pipesLayer); btnPipes.style.opacity = pipesOn ? '1' : '0.45'; };
-  const btnReg = document.createElement('button'); btnReg.className = 'pro-btn'; btnReg.textContent = '🗺️ Регионы';
   btnReg.onclick = () => { regOn = !regOn; regOn ? map.addLayer(regLayer) : map.removeLayer(regLayer); btnReg.style.opacity = regOn ? '1' : '0.45'; };
   bar.appendChild(btnPipes); bar.appendChild(btnReg);
 
@@ -163,6 +145,15 @@
     card.append(hd, bd); marker.bindPopup(card.outerHTML);
     allMarkers.push({ data: d, marker });
   });
+  for (let i = depositsData.length - 1; i >= 0; i--) {
+    if ((depositsData[i].l || '').toLowerCase().includes('красноярск')) depositsData.splice(i, 1);
+  }
+  for (let i = allMarkers.length - 1; i >= 0; i--) {
+    if ((allMarkers[i].data.l || '').toLowerCase().includes('красноярск')) {
+      markersLayer.removeLayer(allMarkers[i].marker);
+      allMarkers.splice(i, 1);
+    }
+  }
 
   const siberiaContour = P(P(73.8,65.5),P(74.2,74.0),P(72.8,84.5),P(69.5,89.5),P(64.5,93.5),P(58.5,97.5),P(52.5,96.0),P(49.8,82.0),P(53.5,76.0),P(54.5,70.0),P(54.8,62.5),P(58.5,59.5),P(63.5,60.5),P(68.5,62.5),P(71.5,64.5));
   L.polygon(P(P(P(90,-180),P(90,180),P(-90,180),P(-90,-180)), siberiaContour), { color: '#38bdf8', weight: 2, fillColor: '#090e1c', fillOpacity: 0.72, interactive: false }).addTo(map);
