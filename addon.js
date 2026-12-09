@@ -348,7 +348,15 @@
 
     wrap.appendChild(cv);
 
-    const url = (d && d.img) || histPhotos[name];
+        let url = d && d.img;
+    if (!url && d) {
+      const z = 12, n = Math.pow(2, z);
+      const tx = Math.floor((d.lng + 180) / 360 * n);
+      const rad = d.lat * Math.PI / 180;
+      const ty = Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
+      url = Array.of('https://arcgisonline.com', 'ArcGIS', 'rest', 'services', 'World_Imagery', 'MapServer', 'tile', z, ty, tx).join('/');
+    }
+
     if (url) {
       const img = document.createElement('img');
       img.src = url;
