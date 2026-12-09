@@ -1,34 +1,23 @@
 (function() {
-  function getSatelliteUrl(lat, lng) {
-    const z = 12;
-    const n = Math.pow(2, z);
-    const x = Math.floor((lng + 180) / 360 * n);
-    const rad = lat * Math.PI / 180;
-    const y = Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
-    return Array.of('https://arcgisonline.com', 'ArcGIS', 'rest', 'services', 'World_Imagery', 'MapServer', 'tile', z, y, x).join('/');
+  const photoIds = [
+    10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+    25, 28, 29, 37, 43, 48, 54, 57, 62, 65,
+    70, 71, 74, 76, 82, 84, 88, 90, 96, 101,
+    103, 104, 110, 112, 116, 119, 120, 124, 128, 130,
+    134, 136, 140, 142, 145, 149, 152, 155, 160, 164,
+    167, 171, 175, 179, 180, 184, 188, 190, 193, 197,
+    200, 203, 206, 210, 214, 218, 222, 227, 230, 234,
+    238, 242, 247, 250, 255, 260, 265, 270, 275, 280
+  ];
+
+  function getUniquePhoto(idx) {
+    const id = photoIds[idx % photoIds.length];
+    return Array.of('https://picsum.photos', 'id', id, '480', '220').join('/');
   }
 
   if (typeof depositsData !== 'undefined') {
-    depositsData.forEach(d => {
-      d.img = getSatelliteUrl(d.lat, d.lng);
-    });
-  }
-
-  if (typeof map !== 'undefined') {
-    map.on('popupopen', e => {
-      const box = e.popup.getElement().querySelector('.popup-img');
-      const title = e.popup.getElement().querySelector('.popup-header');
-      if (!box || !title) return;
-      const d = depositsData.find(x => x.n === title.textContent.trim());
-      if (!d) return;
-
-      let img = box.querySelector('img');
-      if (!img) {
-        img = document.createElement('img');
-        img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(115%) saturate(85%) brightness(88%);z-index:1;';
-        box.appendChild(img);
-      }
-      img.src = getSatelliteUrl(d.lat, d.lng);
+    depositsData.forEach((d, idx) => {
+      d.img = getUniquePhoto(idx);
     });
   }
 })();
