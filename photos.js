@@ -22,7 +22,8 @@
         tags = 'taiga,swamp,forest';
       }
 
-      d.img = 'https://lorem' + 'https://flickr.com' + tags + '?lock=' + lock;
+          d.img = Array.of('https://loremflickr.com', '480', '220', tags + '?lock=' + lock).join('/');
+
     });
   }
 })();
