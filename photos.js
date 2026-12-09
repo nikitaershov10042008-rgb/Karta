@@ -1,5 +1,38 @@
 (function() {
   window.renderArchivePhoto = function(g, d) {
+      if (d.isPlant) {
+      const skyP = g.createLinearGradient(0, 0, 0, 75);
+      skyP.addColorStop(0, '#0f172a'); skyP.addColorStop(1, '#451a03');
+      g.fillStyle = skyP; g.fillRect(0, 0, 300, 115);
+
+      g.fillStyle = '#1c1917'; g.fillRect(0, 75, 300, 40);
+      g.fillStyle = '#334155'; g.strokeStyle = '#f59e0b'; g.lineWidth = 1.4;
+      g.fillRect(28, 56, 75, 22); g.strokeRect(28, 56, 75, 22);
+
+      P(125, 148, 172).forEach((cx, i) => {
+        const ch = 46 - i * 6;
+        g.fillStyle = '#475569'; g.fillRect(cx, 78 - ch, 12, ch);
+        g.strokeStyle = '#fbbf24'; g.strokeRect(cx, 78 - ch, 12, ch);
+      });
+
+      P(210, 242).forEach(rx => {
+        g.fillStyle = '#64748b'; g.fillRect(rx, 62, 24, 16);
+        g.strokeStyle = '#cbd5e1'; g.strokeRect(rx, 62, 24, 16);
+      });
+
+      g.strokeStyle = '#f59e0b'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(15, 64); g.lineTo(285, 64); g.stroke();
+
+      g.fillStyle = 'rgba(12,10,9,0.85)'; g.fillRect(8, 8, 195, 16);
+      g.fillStyle = '#fbbf24'; g.font = 'bold 9px monospace';
+      g.fillText('ПРОМКОМПЛЕКС // ' + (d.t || '').toUpperCase(), 13, 19);
+
+      g.fillStyle = 'rgba(12,10,9,0.85)'; g.fillRect(8, 93, 284, 16);
+      g.fillStyle = '#e7e5e4'; g.font = '9px monospace';
+      g.fillText('МОЩНОСТЬ: ' + (d.cap || '—') + ' // ' + d.lat.toFixed(2) + '° С.Ш.', 13, 104);
+      return;
+    }
+
     if (!g || !d) return;
     const box = g.canvas && g.canvas.parentElement;
     if (box) box.querySelectorAll('img, .photo-stamp').forEach(el => el.remove());
