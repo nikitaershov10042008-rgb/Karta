@@ -384,6 +384,9 @@
       btn.onclick = () => { curName = name; curType = d ? d.c : 'порода'; curCol = (d && categoryStyles[d.c] && categoryStyles[d.c].color) || '#38bdf8'; t3d.textContent = 'Гео-разрез 3D: ' + curName; m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock(); };
       body.appendChild(btn);
     }
+    const wrap = document.createElement('div');
+wrap.className = 'popup-img';
+wrap.style.cssText = 'position:relative;width:100%;height:115px;border-radius:6px;margin-bottom:8px;border:1px solid rgba(217,119,6,0.45);overflow:hidden;background:#1c1917;';
         if (d && d.img) {
       const img = document.createElement('img');
       img.src = d.img;
