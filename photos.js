@@ -1,66 +1,61 @@
 (function() {
+  const fp = 'https://commons.' + 'wikimedia.org/wiki/Special:FilePath/';
+
+  const realPhotos = {
+    oil: [
+      fp + 'Фото_Самотлора_с_воздуха.jpg?width=640',
+      fp + 'Oil_rig_in_Siberia.jpg?width=640',
+      fp + 'Pumpjack_in_Russia.jpg?width=640',
+      fp + 'Oil_field_in_Khanty-Mansi_Autonomous_Okrug.jpg?width=640'
+    ],
+    gas: [
+      fp + 'Уренгойская_ГРЭС.jpg?width=640',
+      fp + 'Jamburg_Ansicht.JPG?width=640',
+      fp + 'Gas_pipeline_in_Siberia.jpg?width=640',
+      fp + 'Yamal_tundra.jpg?width=640'
+    ],
+    coal: [
+      fp + 'BelAZ_75600.JPG?width=640',
+      fp + 'Mining_in_Mezhdurechensk.jpg?width=640',
+      fp + 'Kuzbass_coal_mining.jpg?width=640',
+      fp + 'Open-pit_coal_mine_in_Russia.jpg?width=640'
+    ],
+    ore: [
+      fp + 'Mining_in_Mezhdurechensk.jpg?width=640',
+      fp + 'Quarry_in_Siberia.jpg?width=640',
+      fp + 'Altai_Mountains.jpg?width=640',
+      fp + 'Taiga_in_Siberia.jpg?width=640'
+    ]
+  };
+
   window.renderArchivePhoto = function(g, d) {
     if (!g || !d) return;
     const box = g.canvas && g.canvas.parentElement;
-    if (box) box.querySelectorAll('div').forEach(el => el.remove());
-    const bg = g.createLinearGradient(0, 0, 0, 115);
-    bg.addColorStop(0, '#292524'); bg.addColorStop(0.65, '#1c1917'); bg.addColorStop(1, '#0c0a09');
-    g.fillStyle = bg; g.fillRect(0, 0, 300, 115);
-    g.fillStyle = '#fbbf24'; g.font = 'bold 10px monospace';
-    g.fillText('АРХИВ ЭКСПЕДИЦИИ // ' + (d.d || '1965') + ' Г.', 14, 21);
+    if (!box) return;
 
-    let h = 2166136261;
-    const key = d.n + d.lat + d.lng;
-    for (let i = 0; i < key.length; i++) {
-      h ^= key.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    const seed = (h >>> 0);
-    const rnd = n => ((Math.sin(seed + n * 97.13) * 43758.5453) % 1 + 1) % 1;
+    box.querySelectorAll('img, .photo-stamp').forEach(el => el.remove());
 
-    const isArctic = d.lat > 65.5;
-    const isMountain = d.lat < 56.5 && d.lng > 82;
     const cat = (d.c || '').toLowerCase();
+    let list = realPhotos.ore;
+    if (cat.includes('газ') && !cat.includes('нефть')) list = realPhotos.gas;
+    else if (cat.includes('нефть')) list = realPhotos.oil;
+    else if (cat.includes('уголь')) list = realPhotos.coal;
 
-    g.fillStyle = isArctic ? '#334155' : (isMountain ? '#292524' : '#1c1917');
-    g.beginPath(); g.moveTo(0, 115); g.lineTo(0, 66);
-    for (let x = 0; x <= 300; x += 15) {
-      const amp = isMountain ? 20 : (isArctic ? 4 : 8);
-      g.lineTo(x, 64 - Math.sin(x * 0.03 + rnd(3) * 6) * amp - rnd(x) * (isMountain ? 10 : 3));
-    }
-    g.lineTo(300, 115); g.closePath(); g.fill();
+    const idx = Math.max(0, depositsData.indexOf(d));
+    const url = list[idx % list.length];
 
-    if (!isArctic) {
-      g.strokeStyle = '#15803d'; g.lineWidth = 1.6;
-      for (let t = 0; t < (isMountain ? 14 : 28); t++) {
-        const tx = rnd(t + 50) * 290, ty = 70 + rnd(t + 80) * 18, th = 7 + rnd(t + 90) * 9;
-        g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx, ty - th); g.stroke();
-      }
-    }
+    const img = document.createElement('img');
+    img.src = url;
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(22%) contrast(110%) brightness(92%);z-index:2;';
+    img.onerror = () => {
+      img.src = fp + 'Фото_Самотлора_с_воздуха.jpg?width=640';
+    };
+    box.appendChild(img);
 
-    const mx = 85 + rnd(5) * 130;
-    g.strokeStyle = '#e7e5e4'; g.fillStyle = '#d6d3d1'; g.lineWidth = 1.8;
-    if (cat.includes('газ')) {
-      g.beginPath(); g.moveTo(18, 84); g.lineTo(282, 84); g.stroke();
-      for (let px = 30; px < 275; px += 30) { g.beginPath(); g.moveTo(px, 84); g.lineTo(px, 93); g.stroke(); }
-      g.strokeRect(mx - 20, 66, 40, 18);
-      g.beginPath(); g.moveTo(mx + 32, 84); g.lineTo(mx + 32, 44); g.stroke();
-      g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(mx + 32, 40, 4 + rnd(6) * 3, 0, Math.PI * 2); g.fill();
-    } else if (cat.includes('уголь') || cat.includes('руд') || cat.includes('металл') || cat.includes('золот') || cat.includes('неруд')) {
-      g.fillStyle = '#44403c';
-      g.beginPath(); g.moveTo(mx - 70, 92); g.lineTo(mx - 25, 48); g.lineTo(mx + 25, 92); g.fill();
-      g.strokeStyle = '#e7e5e4';
-      g.beginPath(); g.moveTo(mx + 18, 92); g.lineTo(mx + 30, 42); g.lineTo(mx + 42, 92); g.stroke();
-      g.beginPath(); g.arc(mx + 30, 42, 6, 0, Math.PI * 2); g.stroke();
-    } else {
-      g.beginPath(); g.moveTo(mx - 12, 90); g.lineTo(mx, 28); g.lineTo(mx + 12, 90);
-      g.moveTo(mx - 8, 70); g.lineTo(mx + 8, 70); g.moveTo(mx - 5, 50); g.lineTo(mx + 5, 50); g.stroke();
-      const px = mx + (rnd(7) > 0.5 ? 40 : -44);
-      g.beginPath(); g.moveTo(px, 90); g.lineTo(px, 72); g.moveTo(px - 14, 66); g.lineTo(px + 14, 76); g.stroke();
-    }
-
-    g.fillStyle = 'rgba(12,10,9,0.82)'; g.fillRect(10, 93, 280, 16);
-    g.fillStyle = '#fbbf24'; g.font = 'bold 9px monospace';
-    g.fillText('АРХИВ №' + (seed % 8999 + 1000) + ' // ' + d.lat.toFixed(2) + '° С.Ш. ' + d.lng.toFixed(2) + '° В.Д.', 15, 104);
+    const stamp = document.createElement('div');
+    stamp.className = 'photo-stamp';
+    stamp.textContent = 'ФОТОАРХИВ // ' + (d.d || '1965') + ' Г.';
+    stamp.style.cssText = 'position:absolute;bottom:6px;left:8px;background:rgba(12,10,9,0.82);color:#fbbf24;border:1px solid rgba(251,191,36,0.4);padding:2px 6px;border-radius:4px;font:bold 9px monospace;z-index:3;';
+    box.appendChild(stamp);
   };
 })();
