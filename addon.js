@@ -354,4 +354,42 @@
   searchInput.addEventListener('input', enhancedUpdate);
   document.querySelectorAll('#filtersList input').forEach(cb => { cb.onchange = () => { cb.checked ? activeCategories.add(cb.value) : activeCategories.delete(cb.value); enhancedUpdate(); }; });
   enhancedUpdate();
+    const groupRules = {
+    all: () => true,
+    fuel: c => /нефть|газ|уголь|торф/i.test(c),
+    metal: c => /руд|металл|золот|ртуть|желез|марган|нефелин/i.test(c),
+    nonmetal: c => /неруд|известняк|мрамор|доломит|пес|соль|глина/i.test(c)
+  };
+
+  const grpWrap = document.createElement('div');
+  grpWrap.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 14px 4px;';
+
+  P(
+    P('all', 'Все классы'),
+    P('fuel', '🔥 Горючие'),
+    P('metal', '⚙️ Металлические'),
+    P('nonmetal', '💎 Неметаллические')
+  ).forEach(([key, label]) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.style.cssText = 'padding:5px 4px;font-size:10px;font-weight:700;border-radius:6px;cursor:pointer;background:rgba(15,23,42,0.94);color:#e2e8f0;border:1px solid rgba(56,189,248,0.3);transition:0.2s;';
+    if (key === 'all') { b.style.borderColor = '#38bdf8'; b.style.color = '#38bdf8'; }
+
+    b.onclick = () => {
+      grpWrap.querySelectorAll('button').forEach(x => { x.style.borderColor = 'rgba(56,189,248,0.3)'; x.style.color = '#e2e8f0'; });
+      b.style.borderColor = '#38bdf8'; b.style.color = '#38bdf8';
+
+      activeCategories.clear();
+      document.querySelectorAll('#filtersList input').forEach(cb => {
+        const ok = groupRules[key](cb.value);
+        cb.checked = ok;
+        if (ok) activeCategories.add(cb.value);
+      });
+      enhancedUpdate();
+    };
+    grpWrap.appendChild(b);
+  });
+
+  const fa = document.querySelector('.filter-actions');
+  if (fa) cp.insertBefore(grpWrap, fa);
 })();
