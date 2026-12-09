@@ -1,4 +1,5 @@
 (function() {
+  const ph = document.createElement('script'); ph.src = 'photos.js?v=' + Date.now(); document.head.appendChild(ph);
   const P = Array.of;
   const s = document.createElement('style');
   s.textContent =
