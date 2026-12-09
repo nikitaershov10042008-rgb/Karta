@@ -514,4 +514,129 @@
 
   const fa = document.querySelector('.filter-actions');
   if (fa) cp.insertBefore(grpWrap, fa);
+    const geoModal = document.createElement('div');
+  geoModal.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,9,20,0.92);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;';
+  const geoCard = document.createElement('div');
+  geoCard.style.cssText = 'width:min(580px,96vw);background:#090e1c;border:1px solid #10b981;border-radius:12px;padding:16px;color:#e2e8f0;box-shadow:0 0 35px rgba(16,185,129,0.25);';
+  const geoHead = document.createElement('div');
+  geoHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid rgba(16,185,129,0.3);padding-bottom:8px;';
+  const geoTitle = document.createElement('span');
+  geoTitle.style.cssText = 'color:#10b981;font-weight:700;font-size:13px;';
+  const closeGeo = document.createElement('button');
+  closeGeo.textContent = '✕';
+  closeGeo.style.cssText = 'background:none;border:1px solid #10b981;color:#10b981;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;';
+  closeGeo.onclick = () => { geoModal.style.display = 'none'; };
+
+  const geoBody = document.createElement('div');
+  geoBody.style.cssText = 'display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:center;';
+  const logCv = document.createElement('canvas');
+  logCv.width = 270; logCv.height = 240;
+  logCv.style.cssText = 'width:100%;height:240px;background:#050914;border:1px solid rgba(16,185,129,0.3);border-radius:8px;';
+  const geoSpecs = document.createElement('div');
+  geoSpecs.style.cssText = 'font-size:12px;line-height:1.5;';
+
+  geoHead.append(geoTitle, closeGeo);
+  geoBody.append(logCv, geoSpecs);
+  geoCard.append(geoHead, geoBody);
+  geoModal.appendChild(geoCard);
+  document.body.appendChild(geoModal);
+
+  function openGeoPassport(d) {
+    geoTitle.textContent = '🔬 КАРОТАЖ И ПАСПОРТ КЕРНА: ' + d.n.toUpperCase();
+    const cat = (d.c || '').toLowerCase();
+    const isHydro = /нефть|газ/i.test(cat);
+    const seed = d.n.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+
+    const topD = isHydro ? 2100 + (seed % 450) : 140 + (seed % 210);
+    const botD = topD + (isHydro ? 45 + (seed % 40) : 25 + (seed % 35));
+    const press = isHydro ? (topD * 0.0102).toFixed(1) + ' МПа' : (topD * 0.024).toFixed(1) + ' МПа';
+    const temp = isHydro ? Math.round(28 + topD * 0.031) + ' °C' : Math.round(8 + topD * 0.022) + ' °C';
+
+    let params = P(
+      P('Свита / горизонт', isHydro ? 'Юрско-меловой комплекс (J-K)' : 'Палеозойский складчатый пояс'),
+      P('Кровля – подошва', topD + ' – ' + botD + ' м'),
+      P('Пластовое давление', press),
+      P('Температура пласта', temp)
+    );
+
+    if (cat.includes('газ') && !cat.includes('нефть')) {
+      params.push(P('Содержание метана (CH₄)', (94.5 + (seed % 45) / 10).toFixed(1) + ' %'));
+      params.push(P('Пористость коллектора', (18 + (seed % 8)) + ' %'));
+    } else if (cat.includes('нефть')) {
+      params.push(P('Плотность нефти', (835 + (seed % 45)) + ' кг/м³'));
+      params.push(P('Проницаемость керна', (120 + (seed % 240)) + ' мД'));
+    } else if (cat.includes('уголь')) {
+      params.push(P('Калорийность (Q)', (5800 + (seed % 1100)) + ' ккал/кг'));
+      params.push(P('Зольность пласта', (11 + (seed % 9)) + ' %'));
+    } else {
+      params.push(P('Содержание полезн. комп.', (38 + (seed % 26)) + ' %'));
+      params.push(P('Крепость по Протодьяконову', 'f = ' + (8 + (seed % 7))));
+    }
+
+    geoSpecs.innerHTML = '';
+    params.forEach(([k, v]) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:5px 0;border-bottom:1px solid rgba(56,189,248,0.16);';
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'color:#94a3b8;font-size:10px;';
+      lbl.textContent = k;
+      const val = document.createElement('div');
+      val.style.cssText = 'color:#f8fafc;font-weight:700;font-family:monospace;';
+      val.textContent = v;
+      row.append(lbl, val);
+      geoSpecs.appendChild(row);
+    });
+
+    const ctx = logCv.getContext('2d'), w = 270, h = 240;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(56,189,248,0.12)'; ctx.lineWidth = 1;
+    for (let x = 35; x < w; x += 45) { ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, h - 10); ctx.stroke(); }
+    for (let y = 30; y < h; y += 30) { ctx.beginPath(); ctx.moveTo(35, y); ctx.lineTo(w - 10, y); ctx.stroke(); }
+
+    ctx.fillStyle = 'rgba(16,185,129,0.22)';
+    ctx.fillRect(35, 115, w - 45, 42);
+    ctx.strokeStyle = '#10b981'; ctx.strokeRect(35, 115, w - 45, 42);
+
+    ctx.font = 'bold 9px monospace';
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('ГК (гамма)', 42, 14);
+    ctx.fillStyle = '#f59e0b'; ctx.fillText('КС (сопр.)', 118, 14);
+    ctx.fillStyle = '#10b981'; ctx.fillText('Пористость', 194, 14);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText(topD + 'м', 4, 120);
+    ctx.fillText(botD + 'м', 4, 156);
+
+    const drawCurve = (baseX, amp, col, inZoneShift) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath();
+      for (let y = 24; y <= h - 12; y += 4) {
+        const inZone = y >= 115 && y <= 157;
+        const shift = inZone ? inZoneShift : 0;
+        const x = baseX + shift + Math.sin(y * 0.14 + seed) * amp + Math.cos(y * 0.31) * (amp * 0.45);
+        y === 24 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+    drawCurve(72, 12, '#38bdf8', -16);
+    drawCurve(148, 14, '#f59e0b', 28);
+    drawCurve(218, 10, '#10b981', 18);
+
+    geoModal.style.display = 'flex';
+  }
+
+  map.on('popupopen', e => {
+    const body = e.popup.getElement().querySelector('.popup-body');
+    const title = e.popup.getElement().querySelector('.popup-header');
+    if (!body || body.querySelector('.btn-geo')) return;
+    const name = title ? title.textContent.trim() : '';
+    const d = depositsData.find(x => x.n === name);
+    if (!d) return;
+
+    const gBtn = document.createElement('button');
+    gBtn.className = 'btn-geo';
+    gBtn.textContent = '🔬 Гео-паспорт и каротаж';
+    gBtn.style.cssText = 'display:block;width:100%;margin-top:6px;padding:7px;background:rgba(16,185,129,0.16);color:#10b981;border:1px solid #10b981;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;';
+    gBtn.onclick = () => openGeoPassport(d);
+    body.appendChild(gBtn);
+  });
+
 })();
