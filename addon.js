@@ -190,12 +190,57 @@
   const cnv = document.createElement('canvas'); cnv.style.cssText = 'width:100%;height:100%;display:block;touch-action:none;';
   map3d.appendChild(cnv);
 
-  let rotY = 0.65, rotX = 0.42, drag = false, lx = 0, ly = 0, anim3d = null, curCol = '#38bdf8', curType = '', curName = '';
+  let rotY = 0.65, rotX = 0.42, drag = false, lx = 0, ly = 0, anim3d = null, curCol = '#38bdf8', curType = '', curName = '', is3dPlant = false;
   cnv.onpointerdown = e => { drag = true; lx = e.clientX; ly = e.clientY; };
   window.onpointerup = () => drag = false;
   cnv.onpointermove = e => { if (!drag) return; rotY += (e.clientX - lx) * 0.01; rotX = Math.max(0.15, Math.min(1.1, rotX + (e.clientY - ly) * 0.01)); lx = e.clientX; ly = e.clientY; };
 
-   function draw3DBlock() {
+   function 
+     draw3DBlock() {
+         if (is3dPlant) {
+      const faces = P(P(4,5,6,7), P(0,1,5,4), P(1,2,6,5), P(2,3,7,6), P(3,0,4,7), P(0,1,2,3));
+      const box3d = (x1, x2, y1, y2, z1, z2, fill, stroke, lw = 1.2) => {
+        const pts = P(P(x1,y1,z1),P(x2,y1,z1),P(x2,y1,z2),P(x1,y1,z2),P(x1,y2,z1),P(x2,y2,z1),P(x2,y2,z2),P(x1,y2,z2)).map(p => proj(...p));
+        ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = lw;
+        faces.forEach(f => {
+          ctx.beginPath();
+          f.forEach((idx, i) => i ? ctx.lineTo(...pts.at(idx)) : ctx.moveTo(...pts.at(idx)));
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+      };
+
+      box3d(-95, 95, 18, 32, -75, 75, 'rgba(30,41,59,0.75)', '#475569');
+      box3d(-82, -15, -24, 18, -48, 38, 'rgba(217,119,6,0.32)', '#f59e0b', 1.4);
+      box3d(-2, 24, -74, 18, -32, -8, 'rgba(245,158,11,0.38)', '#fbbf24', 1.4);
+      box3d(-2, 20, -62, 18, 12, 34, 'rgba(245,158,11,0.34)', '#fbbf24', 1.4);
+      box3d(42, 74, -22, 18, -45, -15, 'rgba(56,189,248,0.28)', '#38bdf8');
+      box3d(42, 74, -22, 18, 10, 40, 'rgba(56,189,248,0.28)', '#38bdf8');
+      box3d(-45, 55, -36, -30, -2, 6, 'rgba(226,232,240,0.4)', '#e2e8f0');
+
+      const labels = P(
+        P(-48, -4, 0, 'Главный цех переработки', '#f59e0b'),
+        P(11, -55, -20, 'Колонны / печи плавки', '#fbbf24'),
+        P(58, -4, 25, 'Резервуарный / складской блок', '#38bdf8'),
+        P(0, 25, 0, 'Промплощадка и эстакады', '#94a3b8')
+      );
+      let prevY = -999;
+      labels.forEach(([lx, ly, lz, txt, col]) => {
+        const pt = proj(lx, ly, lz);
+        const cy = Math.max(pt.at(1), prevY + 36);
+        prevY = cy;
+        const ex = Math.min(w - 235, pt.at(0) + 75);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(pt.at(0), pt.at(1)); ctx.lineTo(ex, cy); ctx.stroke();
+        ctx.fillStyle = 'rgba(9,14,28,0.92)'; ctx.fillRect(ex + 4, cy - 13, 222, 26);
+        ctx.strokeStyle = col; ctx.strokeRect(ex + 4, cy - 13, 222, 26);
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(txt, ex + 10, cy + 4);
+      });
+
+      anim3d = requestAnimationFrame(draw3DBlock);
+      return;
+    }
+
     if (m.style.display !== 'flex') return;
     const w = cnv.width = cnv.offsetWidth, h = cnv.height = cnv.offsetHeight, ctx = cnv.getContext('2d');
     ctx.clearRect(0, 0, w, h);
@@ -920,7 +965,7 @@
         oldBtn.textContent = '🏭 3D-схема промкомплекса';
         oldBtn.style.background = 'linear-gradient(90deg, #b45309, #f59e0b)';
         oldBtn.onclick = () => {
-          curName = plant.n; curType = plant.t; curCol = '#f59e0b';
+          curName = plant.n; curType = plant.t; curCol = '#f59e0b'; is3dPlant = true;
           t3d.textContent = 'Промкомплекс 3D: ' + plant.n;
           fill3DInfo(Object.assign({ isPlant: true }, plant));
           m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock();
@@ -933,7 +978,7 @@
     const btn3d = body.querySelector('.btn-3d');
     if (dep && btn3d) {
       btn3d.onclick = () => {
-        curName = dep.n; curType = dep.c;
+       curName = dep.n; curType = dep.c; is3dPlant = false;
         curCol = (categoryStyles[dep.c] && categoryStyles[dep.c].color) || '#38bdf8';
         t3d.textContent = 'Гео-разрез 3D: ' + dep.n;
         fill3DInfo(dep);
