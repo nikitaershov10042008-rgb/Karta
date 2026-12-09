@@ -348,23 +348,6 @@
 
     wrap.appendChild(cv);
 
-        let url = d && d.img;
-    if (!url && d) {
-      const z = 12, n = Math.pow(2, z);
-      const tx = Math.floor((d.lng + 180) / 360 * n);
-      const rad = d.lat * Math.PI / 180;
-      const ty = Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n);
-      url = Array.of('https://arcgisonline.com', 'ArcGIS', 'rest', 'services', 'World_Imagery', 'MapServer', 'tile', z, ty, tx).join('/');
-    }
-
-    if (url) {
-      const img = document.createElement('img');
-      img.src = url;
-      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(45%) contrast(112%) brightness(85%);opacity:0;transition:opacity 0.4s;';
-      img.onload = () => { img.style.opacity = '1'; };
-      img.onerror = () => img.remove();
-      wrap.appendChild(img);
-
     return wrap;
   }
 
