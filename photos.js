@@ -1,51 +1,44 @@
 (function() {
   const fp = 'https://commons.' + 'wikimedia.org/wiki/Special:FilePath/';
 
-  const realPhotos = {
+  const exactPhotos = {
+    'Самотлорское': fp + 'Фото_Самотлора_с_воздуха.jpg?width=640',
+    'Уренгойское': fp + 'Уренгойская_ГРЭС.jpg?width=640',
+    'Ямбургское': fp + 'Jamburg_Ansicht.JPG?width=640',
+    'Бачатское': fp + 'BelAZ_75600.JPG?width=640',
+    'Распадское': fp + 'Mining_in_Mezhdurechensk.jpg?width=640'
+  };
+
+  const verifiedPools = {
     oil: [
       fp + 'Фото_Самотлора_с_воздуха.jpg?width=640',
-      fp + 'Oil_well_in_Western_Siberia.jpg?width=640',
-      fp + 'Pumpjack_in_Tyumen_Oblast.jpg?width=640',
-      fp + 'Nefteyugansk_oil_field.jpg?width=640',
-      fp + 'Surgut_oil_rig.jpg?width=640',
       fp + 'Vasyugan_Swamp.jpg?width=640',
       fp + 'Ob_River_near_Surgut.jpg?width=640',
-      fp + 'Taiga_in_Khanty-Mansi_Autonomous_Okrug.jpg?width=640'
+      fp + 'Pumpjack_in_Russia.jpg?width=640'
     ],
     gas: [
-      fp + 'Уренгойская_ГРЭС.jpg?width=640',
       fp + 'Jamburg_Ansicht.JPG?width=640',
-      fp + 'Tundra_in_Yamalo-Nenets_Autonomous_Okrug.jpg?width=640',
-      fp + 'Nadym_River.jpg?width=640',
-      fp + 'Yamal_Peninsula_tundra.jpg?width=640',
-      fp + 'Gas_compressor_station_Russia.jpg?width=640'
+      fp + 'Yamal_tundra.jpg?width=640',
+      fp + 'Tundra_in_Yamal.jpg?width=640',
+      fp + 'Nadym_River.jpg?width=640'
     ],
     coal: [
       fp + 'BelAZ_75600.JPG?width=640',
-      fp + 'Mining_in_Mezhdurechensk.jpg?width=640',
-      fp + 'Bachatsky_coal_mine.jpg?width=640',
-      fp + 'Raspadskaya_coal_mine.jpg?width=640',
-      fp + 'Kuznetsk_Basin_quarry.jpg?width=640'
+      fp + 'Mining_in_Mezhdurechensk.jpg?width=640'
     ],
     ore: [
       fp + 'Mining_in_Mezhdurechensk.jpg?width=640',
-      fp + 'Belukha_Mountain_Altai.jpg?width=640',
-      fp + 'Gornaya_Shoria_taiga.jpg?width=640',
-      fp + 'Katun_River_Altai.jpg?width=640',
-      fp + 'Teleckoye_Lake_Altai.jpg?width=640',
-      fp + 'Kuznetsk_Alatau_mountains.jpg?width=640'
+      fp + 'Belukha_Mountain.jpg?width=640',
+      fp + 'Teleckoye_Lake.jpg?width=640',
+      fp + 'Katun_River.jpg?width=640'
     ]
   };
 
-  const fallbackPool = [
+  const safeBackup = [
     fp + 'Фото_Самотлора_с_воздуха.jpg?width=640',
-    fp + 'Уренгойская_ГРЭС.jpg?width=640',
     fp + 'Jamburg_Ansicht.JPG?width=640',
-    fp + 'BelAZ_75600.JPG?width=640',
     fp + 'Mining_in_Mezhdurechensk.jpg?width=640',
-    fp + 'Vasyugan_Swamp.jpg?width=640',
-    fp + 'Teleckoye_Lake_Altai.jpg?width=640',
-    fp + 'Belukha_Mountain_Altai.jpg?width=640'
+    fp + 'BelAZ_75600.JPG?width=640'
   ];
 
   window.renderArchivePhoto = function(g, d) {
@@ -56,24 +49,31 @@
     box.querySelectorAll('img, .photo-stamp').forEach(el => el.remove());
 
     const cat = (d.c || '').toLowerCase();
-    let list = realPhotos.ore;
-    if (cat.includes('газ') && !cat.includes('нефть')) list = realPhotos.gas;
-    else if (cat.includes('нефть')) list = realPhotos.oil;
-    else if (cat.includes('уголь')) list = realPhotos.coal;
+    let list = verifiedPools.ore;
+    if (cat.includes('газ') && !cat.includes('нефть')) list = verifiedPools.gas;
+    else if (cat.includes('нефть')) list = verifiedPools.oil;
+    else if (cat.includes('уголь')) list = verifiedPools.coal;
 
     const idx = Math.max(0, depositsData.indexOf(d));
-    const url = list[idx % list.length];
+    const startUrl = exactPhotos[d.n] || list[idx % list.length];
 
-    const positions = ['center center', 'left top', 'right bottom', 'center top', 'left bottom', 'right top'];
+    const positions = ['center 60%', 'left 65%', 'right 65%', 'center 75%', 'left 55%', 'right 55%'];
     const pos = positions[idx % positions.length];
-    const flip = (idx % 3 === 1) ? ' scaleX(-1)' : '';
+    const flip = (idx % 2 === 1) ? ' scaleX(-1)' : '';
 
     const img = document.createElement('img');
-    img.src = url;
-    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:' + pos + ';transform:scale(1.12)' + flip + ';filter:sepia(22%) contrast(110%) brightness(92%);z-index:2;';
+    img.src = startUrl;
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:' + pos + ';transform:scale(1.15)' + flip + ';filter:sepia(24%) contrast(110%) brightness(92%);z-index:2;';
+
+    let tryCount = 0;
     img.onerror = () => {
-      img.onerror = null;
-      img.src = fallbackPool[idx % fallbackPool.length];
+      tryCount++;
+      if (tryCount <= safeBackup.length) {
+        img.src = safeBackup[(idx + tryCount) % safeBackup.length];
+      } else {
+        img.onerror = null;
+        img.remove();
+      }
     };
     box.appendChild(img);
 
@@ -84,4 +84,3 @@
     box.appendChild(stamp);
   };
 })();
-
