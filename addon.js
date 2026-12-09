@@ -384,9 +384,11 @@
       btn.onclick = () => { curName = name; curType = d ? d.c : 'порода'; curCol = (d && categoryStyles[d.c] && categoryStyles[d.c].color) || '#38bdf8'; t3d.textContent = 'Гео-разрез 3D: ' + curName; m.style.display = 'flex'; cancelAnimationFrame(anim3d); draw3DBlock(); };
       body.appendChild(btn);
     }
-  if (d && window.renderArchivePhoto) window.renderArchivePhoto(g, d);
-
-
+    if (d && window.renderArchivePhoto) {
+      const box = body.querySelector('.popup-img');
+      const cv = box && box.querySelector('canvas');
+      if (cv) window.renderArchivePhoto(cv.getContext('2d'), d);
+    }
 
   });
 
