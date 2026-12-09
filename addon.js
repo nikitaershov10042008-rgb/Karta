@@ -809,5 +809,62 @@
     cBtn.onclick = () => openCurrentCryo(d);
     body.appendChild(cBtn);
   });
+  const plantsLayer = L.layerGroup().addTo(map);
+
+  const plantsData = P(
+    { n: 'Омский НПЗ', lat: 55.065, lng: 73.245, t: 'Нефтепереработка', r: 'Нефть (Приобье, Самотлор)', cap: '22,2 млн т/год', d: 'Один из самых современных и крупных нефтеперерабатывающих заводов России.' },
+    { n: 'ЗапСибНефтехим (Тобольск)', lat: 58.265, lng: 68.485, t: 'Нефтегазохимия', r: 'ШФЛУ, попутный нефтяной газ', cap: '2,5 млн т полимеров/год', d: 'Крупнейший нефтехимический комплекс России по переработке побочных продуктов нефтегазодобычи.' },
+    { n: 'Сургутский ЗСК', lat: 61.265, lng: 73.120, t: 'Газопереработка', r: 'Газовый конденсат (ЯНАО, ХМАО)', cap: '12 млн т/год', d: 'Завод по стабилизации газового конденсата с месторождений Надым-Пур-Тазовского региона.' },
+    { n: 'Антипинский НПЗ (Тюмень)', lat: 57.115, lng: 65.745, t: 'Нефтепереработка', r: 'Нефть Западной Сибири', cap: '7,5 млн т/год', d: 'Крупный промышленный нефтеперерабатывающий комплекс на юге Тюменской области.' },
+    { n: 'Томскнефтехим', lat: 56.555, lng: 85.125, t: 'Нефтехимия', r: 'Этан, пропан-бутан, ПНГ', cap: '700 тыс. т полимеров/год', d: 'Ведущее предприятие по производству полипропилена и полиэтилена в Сибири.' },
+    { n: 'ЕВРАЗ ЗСМК (Новокузнецк)', lat: 53.885, lng: 87.245, t: 'Чёрная металлургия', r: 'Коксующийся уголь, железная руда', cap: '7,7 млн т стали/год', d: 'Крупнейший металлургический комбинат Сибири, работающий на сырье Кузбасса и Горной Шории.' },
+    { n: 'Кузнецкие ферросплавы', lat: 53.795, lng: 87.215, t: 'Ферросплавы', r: 'Марганцевые и железные руды', cap: '600 тыс. т/год', d: 'Один из главных производителей ферросилиция для металлургии России.' },
+    { n: 'Беловский цинковый завод', lat: 54.415, lng: 86.295, t: 'Цветная металлургия', r: 'Полиметаллические руды (цинк, свинец)', cap: 'Переработка руд Алтая', d: 'Старейшее предприятие цветной металлургии Кузбасса по переработке полиметаллов.' },
+    { n: 'Новосибирский аффинажный завод', lat: 55.015, lng: 82.965, t: 'Цветные и драгметаллы', r: 'Золото, серебро, платиноиды', cap: 'Аффинаж драгметаллов', d: 'Специализированный завод по очистке и выпуску слитков драгоценных металлов Сибири.' },
+    { n: 'Яшкинский цементный завод', lat: 55.875, lng: 85.415, t: 'Стройматериалы', r: 'Известняк, глина, доломит', cap: '1,1 млн т цемента/год', d: 'Крупный завод по переработке нерудного карбонатного сырья Кузбасса.' }
+  );
+
+  plantsData.forEach(p => {
+    const badge = document.createElement('div');
+    badge.style.cssText = 'width:22px;height:22px;border-radius:5px;background:#0f172a;border:2px solid #f59e0b;box-shadow:0 0 10px rgba(245,158,11,0.7);display:flex;align-items:center;justify-content:center;font-size:12px;';
+    badge.textContent = '🏭';
+
+    const marker = L.marker(P(p.lat, p.lng), {
+      icon: L.divIcon({ className: '', html: badge.outerHTML, iconSize: P(22, 22), iconAnchor: P(11, 11) })
+    });
+
+    const card = document.createElement('div'); card.className = 'popup-card';
+    const hd = document.createElement('div'); hd.className = 'popup-header'; hd.style.background = '#d97706'; hd.textContent = '🏭 ' + p.n;
+    const bd = document.createElement('div'); bd.className = 'popup-body';
+
+    P(
+      P('Отрасль: ', p.t),
+      P('Перерабатываемое сырьё: ', p.r),
+      P('Мощность: ', p.cap),
+      P('Координаты: ', p.lat.toFixed(2) + '° с.ш., ' + p.lng.toFixed(2) + '° в.д.')
+    ).forEach(([k, v]) => {
+      const row = document.createElement('div'); row.className = 'popup-row';
+      const st = document.createElement('strong'); st.style.color = '#fbbf24'; st.textContent = k;
+      row.append(st, document.createTextNode(v));
+      bd.appendChild(row);
+    });
+
+    const desc = document.createElement('div'); desc.className = 'popup-desc'; desc.textContent = p.d;
+    bd.appendChild(desc); card.append(hd, bd);
+    marker.bindPopup(card.outerHTML);
+    marker.addTo(plantsLayer);
+  });
+
+  let plantsOn = true;
+  const btnPlants = document.createElement('button');
+  btnPlants.className = 'pro-btn';
+  btnPlants.textContent = '🏭 Заводы';
+  btnPlants.onclick = () => {
+    plantsOn = !plantsOn;
+    plantsOn ? map.addLayer(plantsLayer) : map.removeLayer(plantsLayer);
+    btnPlants.style.opacity = plantsOn ? '1' : '0.45';
+  };
+  bar.appendChild(btnPlants);
+
 
 })();
