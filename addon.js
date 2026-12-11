@@ -989,5 +989,10 @@
   const depUpd = document.createElement('script');
   depUpd.src = 'deposits_update.js?v=' + Date.now();
   document.head.appendChild(depUpd);
+  const bigModStyle = document.createElement('style');
+  bigModStyle.textContent = '#m3d-box ~ div > div { width: min(820px, 96vw) !important; padding: 20px !important; }';
+  document.head.appendChild(bigModStyle);
+  if (typeof logCv !== 'undefined') { logCv.style.height = '340px'; }
+  if (typeof cryoCv !== 'undefined') { cryoCv.style.height = '330px'; }
 
 })();
