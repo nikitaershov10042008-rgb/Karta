@@ -66,28 +66,68 @@
     {"n":"Дурновское","lat":54.7833,"lng":85.8500,"c":"марганцевые руды","l":"Кемеровская область — Кузбасс, Ленинск-Кузнецкий район","r":"марганцевые руды","d":"1941","s":"1942","a":"Нет, в резерве","v":"Небольшое","t":"Месторождение карбонатных и окисленных марганцевых руд Салаира."}
   );
 
-  listA.concat(listB).forEach(d => {
+    const extraZones = L.layerGroup().addTo(map);
+  const svgIcons = {
+    'нефть': '<path d="M12 3C12 3 6 10.5 6 14.5a6 6 0 0 0 12 0C18 10.5 12 3 12 3z" fill="#fff"/>',
+    'золото': '<text x="12" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif">Au</text>',
+    'ртуть': '<text x="12" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif">Hg</text>',
+    'марганцевые руды': '<text x="12" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold" font-family="sans-serif">Mn</text>',
+    'полиметаллы': '<polygon points="12,5 19,17 5,17" fill="none" stroke="#fff" stroke-width="2"/>',
+    'известняк': '<rect x="7" y="7" width="10" height="10" fill="none" stroke="#fff" stroke-width="2"/>',
+    'мрамор': '<polygon points="12,5 18,12 12,19 6,12" fill="#fff"/>',
+    'доломит': '<circle cx="12" cy="12" r="4" fill="#fff"/>'
+  };
+
+  listA.concat(listB).forEach((d, i) => {
     if (depositsData.some(x => x.n === d.n)) return;
     depositsData.push(d);
+
     const col = (categoryStyles[d.c] && categoryStyles[d.c].color) || '#38bdf8';
     const isNonMetal = /неруд|известняк|мрамор|доломит/i.test(d.c);
-    const dot = document.createElement('div');
-    dot.style.cssText = isNonMetal
-      ? 'width:15px;height:15px;border-radius:4px;transform:rotate(45deg);background:' + col + ';border:2px solid #fff;box-shadow:0 0 8px #38bdf8;'
-      : 'width:15px;height:15px;border-radius:50%;background:' + col + ';border:2px solid #fff;box-shadow:0 0 8px ' + col + ';';
-    const marker = L.marker(P(d.lat, d.lng), { icon: L.divIcon({ className: 'custom-marker', html: dot.outerHTML, iconSize: P(15, 15), iconAnchor: P(7, 7) }) });
+    const glyph = svgIcons[d.c] || '<circle cx="12" cy="12" r="4" fill="#fff"/>';
+
+    const shape = isNonMetal
+      ? '<rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(45 12 12)" fill="' + col + '" stroke="#fff" stroke-width="2"/>'
+      : '<circle cx="12" cy="12" r="10" fill="' + col + '" stroke="#fff" stroke-width="2"/>';
+
+    const svgHtml = '<svg width="24" height="24" viewBox="0 0 24 24" style="filter:drop-shadow(0 0 5px ' + col + ');">' + shape + glyph + '</svg>';
+
+    const marker = L.marker(P(d.lat, d.lng), {
+      icon: L.divIcon({ className: 'custom-marker', html: svgHtml, iconSize: P(24, 24), iconAnchor: P(12, 12) })
+    });
+
     const card = document.createElement('div'); card.className = 'popup-card';
     const hd = document.createElement('div'); hd.className = 'popup-header'; hd.style.background = col; hd.textContent = d.n;
     const bd = document.createElement('div'); bd.className = 'popup-body';
-    P(P('Ресурс: ', d.r), P('Расположение: ', d.l), P('Открыто: ', d.d + ' | Разработка: ' + d.s), P('Статус: ', d.a), P('Запасы: ', d.v)).forEach(([k, v]) => {
+
+    P(
+      P('Ресурс: ', d.r),
+      P('Расположение: ', d.l),
+      P('Открыто: ', d.d + ' | Разработка: ' + d.s),
+      P('Статус: ', d.a),
+      P('Запасы: ', d.v)
+    ).forEach(([k, v]) => {
       const r = document.createElement('div'); r.className = 'popup-row';
       const st = document.createElement('strong'); st.textContent = k;
       r.append(st, document.createTextNode(v)); bd.appendChild(r);
     });
+
     const desc = document.createElement('div'); desc.className = 'popup-desc'; desc.textContent = d.t;
     bd.appendChild(desc); card.append(hd, bd);
     marker.bindPopup(card.outerHTML);
     allMarkers.push({ data: d, marker });
+
+    const big = (d.v || '').toLowerCase().includes('крупн');
+    const km = big ? 13 : 7, pts = P();
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2, h = Math.sin((i + 80) * 13 + k * 78) * 43758.5, j = 0.65 + (h - Math.floor(h)) * 0.65;
+      pts.push(P(d.lat + Math.sin(a) * (km * j) / 111, d.lng + Math.cos(a) * (km * j) / (111 * Math.cos(d.lat * Math.PI / 180))));
+    }
+    const zonePoly = L.polygon(pts, { color: col, weight: 1.5, dashArray: '5,4', fillColor: col, fillOpacity: 0.16 });
+    zonePoly.on('mouseover', () => zonePoly.setStyle({ fillOpacity: 0.38, weight: 2.5 }));
+    zonePoly.on('mouseout', () => zonePoly.setStyle({ fillOpacity: 0.16, weight: 1.5 }));
+    zonePoly.on('click', () => marker.openPopup());
+    zonePoly.addTo(extraZones);
   });
 
   if (window.updateMap) window.updateMap();
