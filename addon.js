@@ -986,5 +986,8 @@
       };
     }
   });
+  const depUpd = document.createElement('script');
+  depUpd.src = 'deposits_update.js?v=' + Date.now();
+  document.head.appendChild(depUpd);
 
 })();
