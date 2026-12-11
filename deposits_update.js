@@ -93,8 +93,14 @@
     const svgHtml = '<svg width="24" height="24" viewBox="0 0 24 24" style="filter:drop-shadow(0 0 5px ' + col + ');">' + shape + glyph + '</svg>';
 
     const marker = L.marker(P(d.lat, d.lng), {
-      icon: L.divIcon({ className: 'custom-marker', html: svgHtml, iconSize: P(24, 24), iconAnchor: P(12, 12) })
-    });
+  icon: L.divIcon({
+    className: '',
+    html: '<div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;">' + svgHtml + '</div>',
+    iconSize: P(24, 24),
+    iconAnchor: P(12, 12)
+  })
+});
+
 
     const card = document.createElement('div'); card.className = 'popup-card';
     const hd = document.createElement('div'); hd.className = 'popup-header'; hd.style.background = col; hd.textContent = d.n;
