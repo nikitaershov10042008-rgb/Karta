@@ -994,5 +994,10 @@
   document.head.appendChild(bigModStyle);
   if (typeof logCv !== 'undefined') { logCv.style.height = '340px'; }
   if (typeof cryoCv !== 'undefined') { cryoCv.style.height = '330px'; }
+  if (typeof tlBox !== 'undefined') {
+    tlBox.style.display = 'none';
+    maxYear = 2026;
+    if (window.updateMap) window.updateMap();
+  }
 
 })();
